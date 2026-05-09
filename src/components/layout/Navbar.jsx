@@ -7,7 +7,6 @@ import {
 import { NeonButton } from '../ui/NeonButton';
 
 export default function Navbar() {
-  const { user } = useUserStore();
   const navigate = useNavigate();
 
   return (

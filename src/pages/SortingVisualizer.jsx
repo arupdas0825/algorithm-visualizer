@@ -37,7 +37,7 @@ export default function SortingVisualizer() {
             {algorithmInfo[algorithm].title}
           </h1>
         </div>
-        
+
         <div className="flex items-center gap-4">
           <GlassCard className="!p-4 py-3 flex items-center gap-6 border-white/5 bg-white/[0.02]">
             <div className="flex flex-col">
@@ -51,18 +51,19 @@ export default function SortingVisualizer() {
             </div>
           </GlassCard>
         </div>
-      </header>      {/* Visualization Canvas */}
+      </header>
+      {/* Visualization Canvas */}
       <div className="flex-1 flex flex-col gap-6 px-4 min-h-[500px]">
         <GlassCard className="flex-1 relative flex items-end justify-center p-8 bg-black/20 border-white/5 overflow-hidden">
           {/* Subtler background glow for performance */}
           <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent opacity-50 pointer-events-none" />
-          
+
           <div className="w-full h-[400px] flex items-end justify-center gap-[1px] sm:gap-1 lg:gap-2 relative z-10">
             {array.map((value, index) => {
               let barColor = "from-primary/40 to-primary";
               let glowColor = "shadow-[0_0_15px_rgba(var(--primary),0.3)]";
               let isSpecial = false;
-              
+
               if (lockedIndices.has(index)) {
                 barColor = "from-success/60 to-success";
                 glowColor = "shadow-[0_0_20px_rgba(var(--success),0.4)]";
@@ -105,7 +106,6 @@ export default function SortingVisualizer() {
             })}
           </div>
         </GlassCard>
->
 
         {/* AI Insight Dock */}
         <div className="max-w-3xl mx-auto w-full">
@@ -138,8 +138,8 @@ export default function SortingVisualizer() {
             <div className="flex-1 w-full grid grid-cols-1 md:grid-cols-3 gap-8">
               <div className="flex flex-col gap-3">
                 <label className="text-[10px] font-black text-white/30 uppercase tracking-widest ml-1">Algorithm</label>
-                <select 
-                  value={algorithm} 
+                <select
+                  value={algorithm}
                   onChange={(e) => setAlgorithm(e.target.value)}
                   disabled={isPlaying}
                   className="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-white outline-none font-bold text-sm cursor-pointer disabled:opacity-50 appearance-none hover:bg-white/10 transition-colors"
@@ -159,8 +159,8 @@ export default function SortingVisualizer() {
                   <span className="text-xs font-black text-primary">{size} Elements</span>
                 </div>
                 <div className="relative pt-2">
-                  <input 
-                    type="range" min="10" max="200" 
+                  <input
+                    type="range" min="10" max="200"
                     value={size} onChange={(e) => setSize(Number(e.target.value))}
                     disabled={isPlaying}
                     className="w-full h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-primary"
@@ -174,8 +174,8 @@ export default function SortingVisualizer() {
                   <span className="text-xs font-black text-secondary">{speed}% Speed</span>
                 </div>
                 <div className="relative pt-2">
-                  <input 
-                    type="range" min="1" max="100" 
+                  <input
+                    type="range" min="1" max="100"
                     value={speed} onChange={(e) => setSpeed(Number(e.target.value))}
                     className="w-full h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-secondary"
                   />
@@ -185,23 +185,23 @@ export default function SortingVisualizer() {
 
             {/* Playback Controls */}
             <div className="flex items-center gap-4 w-full lg:w-auto pl-0 lg:pl-8 lg:border-l border-white/10">
-              <NeonButton 
-                onClick={generateArray} 
-                variant="outline" 
+              <NeonButton
+                onClick={generateArray}
+                variant="outline"
                 className="flex-1 lg:flex-none !w-16 !h-16 rounded-2xl border-white/5 hover:border-white/20 transition-all"
               >
                 <RotateCcw size={22} />
               </NeonButton>
-              <NeonButton 
-                onClick={isPlaying ? pause : play} 
+              <NeonButton
+                onClick={isPlaying ? pause : play}
                 className="flex-[2] lg:flex-none min-w-[180px] !h-16 rounded-2xl shadow-xl shadow-primary/20"
               >
                 {isPlaying ? <Pause size={22} fill="currentColor" /> : <Play size={22} fill="currentColor" />}
                 <span className="font-black text-sm uppercase tracking-widest ml-2">{isPlaying ? 'Halt Engine' : 'Initialize'}</span>
               </NeonButton>
-              <NeonButton 
-                onClick={step} 
-                variant="outline" 
+              <NeonButton
+                onClick={step}
+                variant="outline"
                 disabled={isPlaying}
                 className="flex-1 lg:flex-none !w-16 !h-16 rounded-2xl border-white/5 disabled:opacity-20"
               >

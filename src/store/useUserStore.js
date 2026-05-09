@@ -73,7 +73,6 @@ export const useUserStore = create(
       addExperience: (amount) => set((state) => {
         const currentXp = state.user?.xp || 0;
         const newXp = currentXp + amount;
-        const currentLevel = state.user?.level || 1;
         const newLevel = Math.floor(newXp / 1000) + 1;
         
         return {

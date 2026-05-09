@@ -301,6 +301,7 @@ export default function PathfindingVisualizer() {
                 <span className="font-black text-sm uppercase tracking-[0.2em] ml-3">Visualize</span>
               </NeonButton>
             </div>
+          </div>
         </GlassCard>
       </div>
     </div>

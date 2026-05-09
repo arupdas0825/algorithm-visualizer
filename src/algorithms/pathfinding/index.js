@@ -73,7 +73,7 @@ export function* dijkstra(grid, startNode, finishNode) {
     }
   }
 
-  while (!!unvisitedNodes.length) {
+  while (unvisitedNodes.length) {
     unvisitedNodes.sort((nodeA, nodeB) => nodeA.distance - nodeB.distance);
     const closestNode = unvisitedNodes.shift();
     
@@ -111,7 +111,7 @@ export function* astar(grid, startNode, finishNode) {
   }
   startNode.f = heuristic(startNode, finishNode);
 
-  while (!!unvisitedNodes.length) {
+  while (unvisitedNodes.length) {
     unvisitedNodes.sort((nodeA, nodeB) => nodeA.f - nodeB.f);
     const closestNode = unvisitedNodes.shift();
     

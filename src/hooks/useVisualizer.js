@@ -98,7 +98,7 @@ export function useVisualizer(initialMode = 'sort') {
       pfIndexRef.current++; 
       setStepLabel(`Step ${pfIndexRef.current} / ${total}`);
     }
-    timerRef.current = setTimeout(tick, speedToMs(speedRef.current));
+    timerRef.current = setTimeout(() => tick(), speedToMs(speedRef.current));
   }, [renderSortStep]);
 
   const computeAndPlaySort = useCallback(async (sourceArr) => {
