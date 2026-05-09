@@ -129,7 +129,10 @@ export default function LearningHub() {
              <p className="text-white/40 text-sm mb-8 font-medium leading-relaxed">
                Master the top 14 patterns used in tier-1 tech interviews. From Sliding Window to Advanced Graph Traversal.
              </p>
-             <NeonButton className="w-full h-14 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] shadow-xl shadow-accent/20">
+             <NeonButton 
+               onClick={() => navigate('/sorting')}
+               className="w-full h-14 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] shadow-xl shadow-accent/20"
+             >
                Access Blueprints
              </NeonButton>
           </div>

@@ -102,14 +102,14 @@ export default function ComparisonMode() {
         </div>
       </div>
 
-      <div className="flex-1 flex items-end justify-center gap-1.5 min-h-[300px] px-4">
+      <div className="flex-1 flex items-end justify-center gap-1.5 min-h-[300px] px-4 relative z-10">
         {array.map((val, i) => (
           <motion.div 
             layout
             key={i} 
             className={clsx(
-              "flex-1 rounded-t-lg transition-all duration-300 shadow-lg",
-              color.split(' ')[0].replace('from-', 'bg-')
+              "flex-1 rounded-full transition-all duration-300 shadow-lg",
+              color.includes('primary') ? "bg-gradient-to-t from-primary/40 to-primary" : "bg-gradient-to-t from-secondary/40 to-secondary"
             )}
             style={{ height: `${val}%` }}
           />

@@ -68,46 +68,48 @@ export default function TreesVisualizer() {
     setIsPlaying(false);
   };
 
-  const TreeNodeComponent = ({ node, level = 0, x = 50, dx = 20 }) => {
+  const TreeEdges = ({ node, level = 0, x = 50, dx = 20 }) => {
+    if (!node) return null;
+    const yPos = level * 100 + 100;
+    return (
+      <>
+        {node.left && (
+          <>
+            <motion.line 
+              initial={{ pathLength: 0, opacity: 0 }}
+              animate={{ pathLength: 1, opacity: 0.3 }}
+              x1={`${x}%`} y1={`${yPos}px`} 
+              x2={`${x - dx}%`} y2={`${yPos + 100}px`} 
+              stroke="url(#treeGradient)" strokeWidth="2" 
+              strokeDasharray="4 4"
+            />
+            <TreeEdges node={node.left} level={level + 1} x={x - dx} dx={dx / 1.8} />
+          </>
+        )}
+        {node.right && (
+          <>
+            <motion.line 
+              initial={{ pathLength: 0, opacity: 0 }}
+              animate={{ pathLength: 1, opacity: 0.3 }}
+              x1={`${x}%`} y1={`${yPos}px`} 
+              x2={`${x + dx}%`} y2={`${yPos + 100}px`} 
+              stroke="url(#treeGradient)" strokeWidth="2" 
+              strokeDasharray="4 4"
+            />
+            <TreeEdges node={node.right} level={level + 1} x={x + dx} dx={dx / 1.8} />
+          </>
+        )}
+      </>
+    );
+  };
+
+  const TreeNodes = ({ node, level = 0, x = 50, dx = 20 }) => {
     if (!node) return null;
     const isTraversing = traversingNode === node.val;
     const yPos = level * 100 + 100;
 
     return (
-      <div className="contents">
-        {node.left && (
-          <svg className="absolute inset-0 w-full h-full pointer-events-none z-0">
-            <motion.line 
-              initial={{ pathLength: 0, opacity: 0 }}
-              animate={{ pathLength: 1, opacity: 1 }}
-              x1={`${x}%`} y1={`${yPos}px`} 
-              x2={`${x - dx}%`} y2={`${yPos + 100}px`} 
-              stroke="url(#treeGradient)" strokeWidth="3" 
-              strokeDasharray="6 6"
-              className="opacity-20"
-            />
-            <defs>
-              <linearGradient id="treeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="hsl(var(--primary))" />
-                <stop offset="100%" stopColor="hsl(var(--secondary))" />
-              </linearGradient>
-            </defs>
-          </svg>
-        )}
-        {node.right && (
-          <svg className="absolute inset-0 w-full h-full pointer-events-none z-0">
-            <motion.line 
-              initial={{ pathLength: 0, opacity: 0 }}
-              animate={{ pathLength: 1, opacity: 1 }}
-              x1={`${x}%`} y1={`${yPos}px`} 
-              x2={`${x + dx}%`} y2={`${yPos + 100}px`} 
-              stroke="url(#treeGradient)" strokeWidth="3" 
-              strokeDasharray="6 6"
-              className="opacity-20"
-            />
-          </svg>
-        )}
-        
+      <>
         <motion.div 
           layout
           initial={{ opacity: 0, scale: 0 }}
@@ -117,19 +119,19 @@ export default function TreesVisualizer() {
             y: isTraversing ? -10 : 0
           }}
           className={clsx(
-            "absolute w-16 h-16 -ml-8 -mt-8 rounded-[1.5rem] border flex items-center justify-center font-display font-black text-white z-10 transition-all duration-700 shadow-2xl backdrop-blur-3xl",
+            "absolute w-14 h-14 -ml-7 -mt-7 rounded-2xl border flex items-center justify-center font-display font-black text-white z-10 transition-all duration-500 shadow-xl backdrop-blur-xl",
             isTraversing 
-              ? "bg-primary border-primary shadow-[0_0_40px_rgba(99,102,241,0.6)]" 
-              : "bg-surface/40 border-white/10 hover:border-white/30"
+              ? "bg-primary border-primary shadow-[0_0_30px_rgba(var(--primary),0.5)]" 
+              : "bg-surface/60 border-white/10 hover:border-white/20"
           )}
           style={{ left: `${x}%`, top: `${yPos}px` }}
         >
-          <span className="text-xl">{node.val}</span>
+          <span className="text-lg">{node.val}</span>
         </motion.div>
         
-        <TreeNodeComponent node={node.left} level={level + 1} x={x - dx} dx={dx / 1.8} />
-        <TreeNodeComponent node={node.right} level={level + 1} x={x + dx} dx={dx / 1.8} />
-      </div>
+        <TreeNodes node={node.left} level={level + 1} x={x - dx} dx={dx / 1.8} />
+        <TreeNodes node={node.right} level={level + 1} x={x + dx} dx={dx / 1.8} />
+      </>
     );
   };
 
@@ -139,7 +141,7 @@ export default function TreesVisualizer() {
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-2 text-accent">
             <div className="w-2 h-2 rounded-full bg-accent animate-pulse shadow-[0_0_8px_hsl(var(--accent))]" />
-            <span className="text-[10px] font-black uppercase tracking-[0.3em]">Hierarchical Engine</span>
+            <span className="text-[10px] font-black uppercase tracking-[0.3em] font-mono">Hierarchical Engine</span>
           </div>
           <h1 className="text-4xl md:text-6xl font-display font-bold tracking-tight text-white leading-tight">
             Binary Search <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent via-primary to-secondary">Tree</span>
@@ -162,12 +164,23 @@ export default function TreesVisualizer() {
       </header>
 
       <div className="flex-1 flex flex-col gap-6 px-6 mb-48">
-        <div className="flex-1 min-h-[550px] relative glass-panel border-white/10 rounded-[3rem] overflow-hidden bg-black/40">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,hsl(var(--accent)/0.05)_0%,transparent_70%)] pointer-events-none" />
-          <div className="relative w-full h-full overflow-auto scrollbar-hide perspective-1000">
+        <div className="flex-1 min-h-[600px] relative glass-panel border-white/5 rounded-[3rem] overflow-hidden bg-black/40">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,hsl(var(--accent)/0.03)_0%,transparent_70%)] pointer-events-none" />
+          
+          <div className="relative w-full h-full overflow-auto scrollbar-hide">
             {root ? (
-              <div className="min-w-[800px] h-full relative">
-                <TreeNodeComponent node={root} />
+              <div className="min-w-[1000px] h-[800px] relative">
+                <svg className="absolute inset-0 w-full h-full pointer-events-none">
+                  <defs>
+                    <linearGradient id="treeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="hsl(var(--primary))" />
+                      <stop offset="100%" stopColor="hsl(var(--secondary))" />
+                    </linearGradient>
+                  </defs>
+                  <TreeEdges node={root} />
+                </svg>
+                
+                <TreeNodes node={root} />
               </div>
             ) : (
               <div className="w-full h-full flex flex-col items-center justify-center text-muted gap-8">
@@ -185,7 +198,6 @@ export default function TreesVisualizer() {
               </div>
             )}
           </div>
-
           {/* Educational Info Overlay */}
           <AnimatePresence>
             {!root && (

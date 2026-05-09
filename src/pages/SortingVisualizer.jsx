@@ -51,30 +51,30 @@ export default function SortingVisualizer() {
             </div>
           </GlassCard>
         </div>
-      </header>
-
-      {/* Visualization Canvas */}
-      <div className="flex-1 flex flex-col gap-6 px-4">
-        <div className="flex-1 min-h-[450px] relative flex items-end justify-center perspective-1000">
-          <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent rounded-[3rem] blur-3xl opacity-30 pointer-events-none" />
+      </header>      {/* Visualization Canvas */}
+      <div className="flex-1 flex flex-col gap-6 px-4 min-h-[500px]">
+        <GlassCard className="flex-1 relative flex items-end justify-center p-8 bg-black/20 border-white/5 overflow-hidden">
+          {/* Subtler background glow for performance */}
+          <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent opacity-50 pointer-events-none" />
           
-          <div className="w-full h-full flex items-end justify-center gap-[2px] sm:gap-1 lg:gap-2 relative z-10 pb-8">
+          <div className="w-full h-[400px] flex items-end justify-center gap-[1px] sm:gap-1 lg:gap-2 relative z-10">
             {array.map((value, index) => {
-              let barColor = "from-primary/30 to-primary/80";
-              let shadowColor = "shadow-primary/20";
+              let barColor = "from-primary/40 to-primary";
+              let glowColor = "shadow-[0_0_15px_rgba(var(--primary),0.3)]";
               let isSpecial = false;
               
               if (lockedIndices.has(index)) {
-                barColor = "from-success/50 to-success";
-                shadowColor = "shadow-success/20";
+                barColor = "from-success/60 to-success";
+                glowColor = "shadow-[0_0_20px_rgba(var(--success),0.4)]";
                 isSpecial = true;
               } else if (index === pivotIndex) {
-                barColor = "from-warning/50 to-warning";
-                shadowColor = "shadow-warning/20";
+                barColor = "from-warning/60 to-warning";
+                glowColor = "shadow-[0_0_20px_rgba(var(--warning),0.4)]";
                 isSpecial = true;
               } else if (activeIndices.includes(index)) {
-                barColor = type === 'swap' ? "from-error/50 to-error" : "from-secondary/50 to-secondary";
-                shadowColor = type === 'swap' ? "shadow-error/20" : "shadow-secondary/20";
+                const isSwap = type === 'swap';
+                barColor = isSwap ? "from-error/60 to-error" : "from-secondary/60 to-secondary";
+                glowColor = isSwap ? "shadow-[0_0_20px_rgba(var(--error),0.4)]" : "shadow-[0_0_20px_rgba(var(--secondary),0.4)]";
                 isSpecial = true;
               }
 
@@ -82,31 +82,30 @@ export default function SortingVisualizer() {
                 <motion.div
                   key={index}
                   layout
-                  transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                  initial={{ opacity: 0, scaleY: 0 }}
+                  animate={{ opacity: 1, scaleY: 1 }}
+                  transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                   className={clsx(
-                    "rounded-full relative group transition-all duration-300",
-                    "bg-gradient-to-t shadow-2xl",
-                    barColor, shadowColor
+                    "rounded-full relative transition-all duration-300",
+                    "bg-gradient-to-t",
+                    barColor
                   )}
                   style={{
                     height: `${(value / maxVal) * 100}%`,
-                    width: `${100 / size}%`,
-                    minWidth: size > 60 ? '2px' : size > 30 ? '4px' : '8px'
+                    width: `${Math.max(100 / size, 0.5)}%`,
+                    minWidth: size > 100 ? '1px' : size > 50 ? '3px' : '6px',
+                    boxShadow: isSpecial ? glowColor : 'none'
                   }}
                 >
                   {isSpecial && (
-                    <div className="absolute inset-x-0 -top-1 h-1 bg-white rounded-full blur-sm shadow-[0_0_15px_white]" />
-                  )}
-                  {size <= 25 && (
-                    <span className="absolute -top-10 left-1/2 -translate-x-1/2 text-[10px] font-black font-mono text-white/40 opacity-0 group-hover:opacity-100 transition-opacity">
-                      {value}
-                    </span>
+                    <div className="absolute inset-x-0 -top-1.5 h-1.5 bg-white/40 rounded-full blur-[2px] z-20" />
                   )}
                 </motion.div>
               );
             })}
           </div>
-        </div>
+        </GlassCard>
+>
 
         {/* AI Insight Dock */}
         <div className="max-w-3xl mx-auto w-full">

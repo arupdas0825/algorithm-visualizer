@@ -4,6 +4,7 @@ import {
   Bell,
   Sparkles
 } from 'lucide-react';
+import { NeonButton } from '../ui/NeonButton';
 
 export default function Navbar() {
   const { user } = useUserStore();
@@ -32,22 +33,13 @@ export default function Navbar() {
       </div>
 
       <div className="flex items-center gap-6">
-        {/* Notifications */}
-        <button className="w-10 h-10 rounded-xl flex items-center justify-center text-foreground/40 hover:text-foreground hover:bg-foreground/5 transition-all relative group">
-          <Bell size={20} className="group-hover:rotate-12 transition-transform" />
-          <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-primary rounded-full border-2 border-background" />
-        </button>
-
-        {/* Minimal User Profile */}
-        <div className="flex items-center gap-3 pl-4 border-l border-white/10">
-          <div className="hidden sm:block text-right">
-            <p className="text-xs font-black text-white uppercase tracking-widest">{user?.name || 'User'}</p>
-            <p className="text-[9px] font-bold text-primary uppercase tracking-tighter">Pro Developer</p>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-surface border border-white/10 flex items-center justify-center font-bold text-white shadow-xl">
-            {user?.name?.[0] || 'U'}
-          </div>
-        </div>
+        <NeonButton 
+          variant="outline" 
+          className="hidden sm:flex h-11 px-6 rounded-xl border-white/5 hover:bg-white/5 text-[10px] font-black uppercase tracking-widest"
+          onClick={() => navigate('/learning')}
+        >
+          Academy
+        </NeonButton>
       </div>
     </nav>
   );

@@ -20,7 +20,6 @@ import clsx from 'clsx';
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const { user } = useUserStore();
 
   const categories = [
     { title: 'Sorting', desc: 'Bubble, Merge, Quick, Heap', path: '/sorting', icon: Activity, color: 'text-primary', bg: 'bg-primary/10' },
@@ -64,7 +63,10 @@ export default function Dashboard() {
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 0.2 }}
       >
-        <GlassCard className="relative overflow-hidden group cursor-pointer border-white/10 bg-white/[0.02] rounded-[3rem] p-10">
+        <GlassCard 
+          onClick={() => navigate('/dp')}
+          className="relative overflow-hidden group cursor-pointer border-white/10 bg-white/[0.02] rounded-[3rem] p-10"
+        >
           <div className="absolute top-0 right-0 p-12 opacity-[0.03] group-hover:opacity-[0.08] transition-all duration-700">
             <TrendingUp size={240} className="text-primary -rotate-12 group-hover:rotate-0 transition-transform duration-1000" />
           </div>
@@ -81,7 +83,10 @@ export default function Dashboard() {
               <p className="text-white/40 text-lg font-medium leading-relaxed">Level up your Dynamic Programming skills by implementing the held-karp optimization in our new interactive battleground.</p>
             </div>
             <div className="flex shrink-0">
-              <NeonButton className="h-16 px-12 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] shadow-2xl shadow-primary/20">
+              <NeonButton 
+                onClick={(e) => { e.stopPropagation(); navigate('/dp'); }}
+                className="h-16 px-12 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] shadow-2xl shadow-primary/20"
+              >
                 Execute Mission <ArrowRight size={18} className="ml-2" />
               </NeonButton>
             </div>

@@ -241,7 +241,11 @@ export default function PathfindingVisualizer() {
                   onClick={() => setMode(t.id)}
                   className={clsx(
                     "flex-1 lg:w-14 lg:h-14 flex items-center justify-center rounded-xl transition-all",
-                    mode === t.id ? `bg-${t.color} text-white shadow-lg` : 'text-white/40 hover:bg-white/10'
+                    mode === t.id 
+                      ? (t.id === 'wall' ? 'bg-primary text-white shadow-lg shadow-primary/20' : 
+                         t.id === 'start' ? 'bg-secondary text-white shadow-lg shadow-secondary/20' : 
+                         'bg-error text-white shadow-lg shadow-error/20')
+                      : 'text-white/40 hover:bg-white/10'
                   )}
                 >
                   <t.icon size={22} />
@@ -297,7 +301,6 @@ export default function PathfindingVisualizer() {
                 <span className="font-black text-sm uppercase tracking-[0.2em] ml-3">Visualize</span>
               </NeonButton>
             </div>
-          </div>
         </GlassCard>
       </div>
     </div>
