@@ -2,11 +2,13 @@ import { useState, useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Navbar from './Navbar';
+import { BottomNav } from './BottomNav';
 import { Maximize2, Minimize2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Layout() {
   const [isCinematic, setIsCinematic] = useState(false);
+
   useEffect(() => {
     const handleToggle = () => setIsCinematic(prev => !prev);
     window.addEventListener('toggle-cinematic', handleToggle);
@@ -14,18 +16,11 @@ export default function Layout() {
   }, []);
 
   return (
-    <div className="flex h-screen bg-background text-foreground transition-colors duration-500 overflow-hidden relative">
-      {/* Cinematic Neural Background Overlay */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,hsl(var(--foreground)/0.03)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--foreground)/0.03)_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-30" />
-        <motion.div 
-          animate={{ 
-            opacity: [0.05, 0.15, 0.05],
-            scale: [1, 1.1, 1]
-          }}
-          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-[-10%] left-[-10%] w-[120%] h-[120%] bg-[radial-gradient(circle_at_50%_50%,hsl(var(--primary)/0.05),transparent_50%)]"
-        />
+    <div className="flex h-full bg-background text-foreground transition-colors duration-500 overflow-hidden relative">
+      {/* Cinematic Background Elements */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 blur-[120px] rounded-full animate-pulse-slow" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-secondary/10 blur-[120px] rounded-full animate-pulse-slow" style={{ animationDelay: '1.5s' }} />
       </div>
 
       <AnimatePresence mode="wait">
@@ -35,35 +30,40 @@ export default function Layout() {
             initial={{ x: -300, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: -300, opacity: 0 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className="hidden lg:block h-full"
+            transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+            className="hidden lg:block h-full z-40"
           >
             <Sidebar />
           </motion.div>
         )}
       </AnimatePresence>
 
-      <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+      <main className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative">
         {!isCinematic && <Navbar />}
 
         {/* Cinematic Toggle */}
         <button 
           onClick={() => setIsCinematic(!isCinematic)}
-          className="fixed bottom-8 right-8 z-[100] w-12 h-12 rounded-full bg-primary/20 backdrop-blur-xl border border-primary/20 flex items-center justify-center text-primary hover:bg-primary/40 transition-all shadow-xl"
+          className="fixed bottom-24 right-8 lg:bottom-8 lg:right-8 z-50 w-12 h-12 rounded-2xl bg-surface/80 backdrop-blur-xl border border-white/10 flex items-center justify-center text-primary hover:bg-primary/10 transition-all shadow-2xl group"
         >
-          {isCinematic ? <Minimize2 size={20} /> : <Maximize2 size={20} />}
+          <div className="absolute inset-0 bg-primary/5 rounded-2xl group-hover:opacity-100 transition-opacity" />
+          {isCinematic ? <Minimize2 size={20} className="relative z-10" /> : <Maximize2 size={20} className="relative z-10" />}
         </button>
 
-        <div className="flex-1 overflow-y-auto p-8 lg:p-12 scrollbar-thin">
+        <div className="flex-1 overflow-y-auto p-4 lg:p-12 pb-32 lg:pb-12 scrollbar-hide relative z-10">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           >
             <Outlet />
           </motion.div>
         </div>
+
+        {/* Mobile Flagship Navigation */}
+        <BottomNav />
       </main>
     </div>
   );
 }
+

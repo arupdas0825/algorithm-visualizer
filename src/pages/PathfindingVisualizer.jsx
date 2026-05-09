@@ -1,14 +1,15 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { motion } from 'framer-motion';
-import { Play, RotateCcw, MousePointer2, Eraser, Navigation, Cpu, Target, Zap } from 'lucide-react';
-import ShortcutManager from '../components/common/ShortcutManager';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Play, RotateCcw, Navigation, Cpu, Target, Zap, Activity, Info, MousePointer2 } from 'lucide-react';
+import { GlassCard } from '../components/ui/GlassCard';
+import { NeonButton } from '../components/ui/NeonButton';
 import clsx from 'clsx';
 import { bfs, dfs, dijkstra, astar, getNodesInShortestPathOrder } from '../algorithms/pathfinding/index';
 
-const START_NODE_ROW = 10;
-const START_NODE_COL = 10;
-const FINISH_NODE_ROW = 10;
-const FINISH_NODE_COL = 30;
+const START_NODE_ROW = 8;
+const START_NODE_COL = 6;
+const FINISH_NODE_ROW = 8;
+const FINISH_NODE_COL = 22;
 
 const createNode = (col, row) => ({
   col,
@@ -22,7 +23,7 @@ const createNode = (col, row) => ({
   previousNode: null,
 });
 
-const getInitialGrid = (rows = 20, cols = 40) => {
+const getInitialGrid = (rows = 15, cols = 30) => {
   const grid = [];
   for (let row = 0; row < rows; row++) {
     const currentRow = [];
@@ -47,55 +48,43 @@ export default function PathfindingVisualizer() {
     setGrid(getInitialGrid());
   }, []);
 
+  const algorithmInfo = {
+    dijkstra: { title: "Dijkstra's", complexity: 'O(E + V log V)', desc: 'Guarantees the shortest path.' },
+    astar: { title: 'A* Search', complexity: 'O(E)', desc: 'Uses heuristics for speed.' },
+    bfs: { title: 'BFS', complexity: 'O(V + E)', desc: 'Shortest path on unweighted graphs.' },
+    dfs: { title: 'DFS', complexity: 'O(V + E)', desc: 'Does not guarantee shortest path.' },
+  };
+
   const handleMouseDown = (row, col) => {
     if (isPlaying) return;
     setMouseIsPressed(true);
-    
-    if (mode === 'wall') {
-      const newGrid = getNewGridWithWallToggled(grid, row, col);
-      setGrid(newGrid);
-    } else if (mode === 'start') {
-      const newGrid = getNewGridWithStartToggled(grid, row, col);
-      setGrid(newGrid);
-      setStartNodeInfo({row, col});
-    } else if (mode === 'end') {
-      const newGrid = getNewGridWithFinishToggled(grid, row, col);
-      setGrid(newGrid);
-      setFinishNodeInfo({row, col});
-    }
+    updateGridState(row, col);
   };
 
   const handleMouseEnter = (row, col) => {
     if (!mouseIsPressed || isPlaying) return;
-    if (mode === 'wall') {
-      const newGrid = getNewGridWithWallToggled(grid, row, col);
-      setGrid(newGrid);
-    } else if (mode === 'start') {
-      const newGrid = getNewGridWithStartToggled(grid, row, col);
-      setGrid(newGrid);
-      setStartNodeInfo({row, col});
-    } else if (mode === 'end') {
-      const newGrid = getNewGridWithFinishToggled(grid, row, col);
-      setGrid(newGrid);
-      setFinishNodeInfo({row, col});
-    }
+    updateGridState(row, col);
   };
 
-  const handleMouseUp = () => {
-    setMouseIsPressed(false);
+  const updateGridState = (row, col) => {
+    if (mode === 'wall') {
+      setGrid(prev => getNewGridWithWallToggled(prev, row, col));
+    } else if (mode === 'start') {
+      setGrid(prev => getNewGridWithStartToggled(prev, row, col));
+      setStartNodeInfo({row, col});
+    } else if (mode === 'end') {
+      setGrid(prev => getNewGridWithFinishToggled(prev, row, col));
+      setFinishNodeInfo({row, col});
+    }
   };
 
   const resetGrid = () => {
     if (isPlaying) return;
     const newGrid = getInitialGrid();
-    
-    // Maintain custom start/end points if they were moved
     newGrid[START_NODE_ROW][START_NODE_COL].isStart = false;
     newGrid[FINISH_NODE_ROW][FINISH_NODE_COL].isFinish = false;
-    
     newGrid[startNodeInfo.row][startNodeInfo.col].isStart = true;
     newGrid[finishNodeInfo.row][finishNodeInfo.col].isFinish = true;
-    
     setGrid(newGrid);
   };
 
@@ -103,7 +92,6 @@ export default function PathfindingVisualizer() {
     if (isPlaying) return;
     setIsPlaying(true);
     
-    // Reset visited/path state without clearing walls
     const newGrid = grid.map(row => row.map(node => ({
       ...node, isVisited: false, isPath: false, distance: Infinity, previousNode: null
     })));
@@ -122,7 +110,6 @@ export default function PathfindingVisualizer() {
       while (true) {
         const { value, done } = generator.next();
         if (done) break;
-        
         if (value.type === 'visit') {
           setGrid(prev => {
             const nextGrid = [...prev];
@@ -130,16 +117,14 @@ export default function PathfindingVisualizer() {
             nextGrid[value.node.row][value.node.col] = { ...value.node, isVisited: true };
             return nextGrid;
           });
-          await new Promise(r => setTimeout(r, 10)); // Animation speed
+          await new Promise(r => setTimeout(r, 5));
         }
       }
 
-      // Shortest Path
       const pathGenerator = getNodesInShortestPathOrder(finishNode);
       while (true) {
         const { value, done } = pathGenerator.next();
         if (done) break;
-        
         if (value && value.type === 'path') {
           setGrid(prev => {
             const nextGrid = [...prev];
@@ -147,7 +132,7 @@ export default function PathfindingVisualizer() {
             nextGrid[value.node.row][value.node.col] = { ...value.node, isPath: true };
             return nextGrid;
           });
-          await new Promise(r => setTimeout(r, 20)); // Path speed
+          await new Promise(r => setTimeout(r, 20));
         }
       }
       setIsPlaying(false);
@@ -157,164 +142,181 @@ export default function PathfindingVisualizer() {
   };
 
   return (
-    <div className="flex flex-col h-full gap-6">
-      <ShortcutManager onPlayPause={visualizeAlgorithm} onReset={resetGrid} />
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div className="flex flex-col h-full gap-8 pb-32 lg:pb-0">
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="flex flex-col gap-2">
-          <h1 className="text-4xl font-extrabold tracking-tight font-display text-white">Pathfinding Visualizer</h1>
-          <p className="text-muted text-lg">Draw walls and watch algorithms find the shortest path.</p>
-        </div>
-        
-        <div className="flex items-center gap-4 bg-surface/60 p-2 rounded-2xl backdrop-blur-md border border-white/10 shadow-lg">
-          <select 
-            value={algorithm} 
-            onChange={(e) => setAlgorithm(e.target.value)}
-            disabled={isPlaying}
-            className="bg-transparent text-white outline-none font-medium px-4 py-2 border-r border-white/10 cursor-pointer disabled:opacity-50"
-          >
-            <option value="dijkstra" className="bg-surface">Dijkstra's</option>
-            <option value="astar" className="bg-surface">A* Search</option>
-            <option value="bfs" className="bg-surface">Breadth-First Search</option>
-            <option value="dfs" className="bg-surface">Depth-First Search</option>
-          </select>
-          
-          <div className="flex items-center gap-2 px-4">
-            <button 
-              onClick={() => setMode('wall')}
-              className={clsx("w-10 h-10 flex items-center justify-center rounded-xl transition-all", mode === 'wall' ? 'bg-primary/30 text-primary' : 'bg-white/5 hover:bg-white/10 text-white')}
-              title="Draw Walls"
-            >
-              < Eraser size={18} />
-            </button>
-            <button 
-              onClick={() => setMode('start')}
-              className={clsx("w-10 h-10 flex items-center justify-center rounded-xl transition-all", mode === 'start' ? 'bg-success/30 text-success' : 'bg-white/5 hover:bg-white/10 text-white')}
-              title="Move Start Node"
-            >
-              < Navigation size={18} />
-            </button>
-            <button 
-              onClick={() => {
-                const newGrid = grid.map(row => row.map(node => ({
-                  ...node, isWall: Math.random() < 0.3 && !node.isStart && !node.isFinish
-                })));
-                setGrid(newGrid);
-              }}
-              disabled={isPlaying}
-              className="px-4 h-10 flex items-center gap-2 font-bold justify-center rounded-xl bg-white/5 hover:bg-white/10 text-white transition-all disabled:opacity-50"
-              title="Random Maze"
-            >
-              <Cpu size={18} /> Maze
-            </button>
-            <div className="w-px h-6 bg-white/10 mx-2" />
-            <button 
-              onClick={visualizeAlgorithm}
-              disabled={isPlaying}
-              className="px-6 h-10 flex items-center gap-2 font-bold justify-center rounded-xl bg-primary text-white hover:scale-105 hover:shadow-[0_0_15px_rgba(99,102,241,0.5)] transition-all disabled:opacity-50"
-            >
-              <Play size={18} fill="currentColor" /> Visualize
-            </button>
-            <button 
-              onClick={resetGrid}
-              disabled={isPlaying}
-              className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 transition-all text-error hover:text-red-400 disabled:opacity-50"
-              title="Clear Board"
-            >
-              <RotateCcw size={18} />
-            </button>
+          <div className="flex items-center gap-2 text-primary">
+            <Activity size={18} />
+            <span className="text-xs font-bold uppercase tracking-widest">Grid Optimization</span>
           </div>
+          <h1 className="text-4xl md:text-5xl font-display font-bold tracking-tight text-white">
+            Pathfinding <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">Visualizer</span>
+          </h1>
         </div>
+
+        <GlassCard className="!p-3 flex items-center gap-4 border-secondary/20">
+          <div className="flex flex-col">
+            <span className="text-[10px] text-muted font-bold uppercase tracking-tighter">Algorithm</span>
+            <span className="text-sm text-secondary font-mono font-bold">{algorithmInfo[algorithm].title}</span>
+          </div>
+          <div className="w-[1px] h-8 bg-white/10" />
+          <div className="flex flex-col">
+            <span className="text-[10px] text-muted font-bold uppercase tracking-tighter">Big O</span>
+            <span className="text-sm text-accent font-mono font-bold">{algorithmInfo[algorithm].complexity}</span>
+          </div>
+        </GlassCard>
       </header>
 
-      <div className="flex-1 glass-panel rounded-2xl p-6 relative overflow-hidden flex items-center justify-center" onMouseLeave={handleMouseUp}>
-        <div className="absolute inset-0 bg-mesh-dark opacity-20 pointer-events-none" />
-        
-        <div className="relative z-10 flex flex-col border border-white/10 shadow-2xl rounded-lg overflow-hidden bg-background">
-          {grid.map((row, rowIdx) => {
-            return (
-              <div key={rowIdx} className="flex">
-                {row.map((node, nodeIdx) => {
-                  const { row, col, isFinish, isStart, isWall, isVisited, isPath } = node;
-                  
-                  let extraClass = '';
-                  if (isFinish) extraClass = 'bg-error shadow-[0_0_15px_rgba(239,68,68,0.8)] z-20 rounded-sm scale-110';
-                  else if (isStart) extraClass = 'bg-success shadow-[0_0_15px_rgba(34,197,94,0.8)] z-20 rounded-sm scale-110';
-                  else if (isPath) extraClass = 'bg-secondary/90 shadow-[0_0_10px_rgba(168,85,247,0.6)] z-10 scale-105 rounded-sm animate-pulse-slow';
-                  else if (isWall) extraClass = 'bg-surface border-transparent scale-95 rounded-sm';
-                  else if (isVisited) extraClass = 'bg-primary/20 border-primary/10';
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col gap-6">
+        <div className="flex-1 relative flex items-center justify-center" onMouseLeave={() => setMouseIsPressed(false)}>
+          <GlassCard className="!p-0 border-white/5 shadow-2xl overflow-hidden bg-background">
+            <div className="flex flex-col">
+              {grid.map((row, rowIdx) => (
+                <div key={rowIdx} className="flex">
+                  {row.map((node, nodeIdx) => {
+                    const { row, col, isFinish, isStart, isWall, isVisited, isPath } = node;
+                    return (
+                      <div
+                        key={`${row}-${col}`}
+                        onMouseDown={() => handleMouseDown(row, col)}
+                        onMouseEnter={() => handleMouseEnter(row, col)}
+                        onMouseUp={() => setMouseIsPressed(false)}
+                        className={clsx(
+                          'w-6 h-6 sm:w-8 sm:h-8 border-[0.5px] border-white/5 transition-all duration-300 relative group cursor-crosshair',
+                          isWall && 'bg-surface scale-90 rounded-sm shadow-inner',
+                          isVisited && !isPath && 'bg-primary/20 scale-95 border-primary/10',
+                          isPath && 'bg-secondary z-10 shadow-[0_0_15px_rgba(168,85,247,0.8)] scale-100 rounded-[2px]'
+                        )}
+                      >
+                        {isStart && (
+                          <div className="absolute inset-0 z-20 flex items-center justify-center bg-success shadow-[0_0_20px_rgba(34,197,94,0.8)] scale-110 rounded-sm">
+                            <Navigation size={14} className="text-white fill-white rotate-45" />
+                          </div>
+                        )}
+                        {isFinish && (
+                          <div className="absolute inset-0 z-20 flex items-center justify-center bg-error shadow-[0_0_20px_rgba(239,68,68,0.8)] scale-110 rounded-sm">
+                            <Target size={14} className="text-white" />
+                          </div>
+                        )}
+                        {!isWall && !isStart && !isFinish && !isVisited && (
+                          <div className="absolute inset-0 opacity-0 group-hover:opacity-100 bg-primary/10 transition-opacity" />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </GlassCard>
+        </div>
 
-                  return (
-                    <div
-                      key={`${row}-${col}`}
-                      id={`node-${row}-${col}`}
-                      className={clsx(
-                        'w-5 h-5 lg:w-6 lg:h-6 border-r border-b border-white/5 transition-colors duration-200',
-                        extraClass
-                      )}
-                      onMouseDown={() => handleMouseDown(row, col)}
-                      onMouseEnter={() => handleMouseEnter(row, col)}
-                      onMouseUp={() => handleMouseUp()}
-                    />
-                  );
-                })}
+        {/* AI Control Panel */}
+        <div className="fixed bottom-24 lg:bottom-12 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-4xl lg:relative lg:bottom-0 lg:left-0 lg:translate-x-0 lg:w-full">
+          <GlassCard className="!p-4 lg:!p-6 border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+            <div className="flex flex-col lg:flex-row items-center gap-6">
+              {/* Toolbelt */}
+              <div className="flex items-center gap-2 bg-surface/40 p-1.5 rounded-2xl border border-white/5 w-full lg:w-auto">
+                <button 
+                  onClick={() => setMode('wall')}
+                  className={clsx(
+                    "flex-1 lg:w-12 lg:h-12 flex flex-col lg:flex-row items-center justify-center gap-2 py-2 lg:p-0 rounded-xl transition-all",
+                    mode === 'wall' ? 'bg-primary/20 text-primary border border-primary/20' : 'text-muted hover:bg-white/5'
+                  )}
+                >
+                  <MousePointer2 size={18} />
+                  <span className="lg:hidden text-[10px] font-bold uppercase">Wall</span>
+                </button>
+                <button 
+                  onClick={() => setMode('start')}
+                  className={clsx(
+                    "flex-1 lg:w-12 lg:h-12 flex flex-col lg:flex-row items-center justify-center gap-2 py-2 lg:p-0 rounded-xl transition-all",
+                    mode === 'start' ? 'bg-success/20 text-success border border-success/20' : 'text-muted hover:bg-white/5'
+                  )}
+                >
+                  <Navigation size={18} />
+                  <span className="lg:hidden text-[10px] font-bold uppercase">Start</span>
+                </button>
+                <button 
+                  onClick={() => setMode('end')}
+                  className={clsx(
+                    "flex-1 lg:w-12 lg:h-12 flex flex-col lg:flex-row items-center justify-center gap-2 py-2 lg:p-0 rounded-xl transition-all",
+                    mode === 'end' ? 'bg-error/20 text-error border border-error/20' : 'text-muted hover:bg-white/5'
+                  )}
+                >
+                  <Target size={18} />
+                  <span className="lg:hidden text-[10px] font-bold uppercase">End</span>
+                </button>
+                <div className="w-[1px] h-8 bg-white/10 mx-1" />
+                <button 
+                  onClick={() => {
+                    const newGrid = grid.map(row => row.map(node => ({
+                      ...node, isWall: Math.random() < 0.3 && !node.isStart && !node.isFinish
+                    })));
+                    setGrid(newGrid);
+                  }}
+                  disabled={isPlaying}
+                  className="flex-1 lg:px-4 lg:h-12 flex flex-col lg:flex-row items-center gap-2 py-2 lg:p-0 rounded-xl text-muted hover:bg-white/5 disabled:opacity-30 transition-all"
+                >
+                  <Cpu size={18} />
+                  <span className="text-[10px] font-bold uppercase">Maze</span>
+                </button>
               </div>
-            );
-          })}
+
+              {/* Algorithm Picker */}
+              <div className="flex-1 w-full">
+                <select 
+                  value={algorithm} 
+                  onChange={(e) => setAlgorithm(e.target.value)}
+                  disabled={isPlaying}
+                  className="w-full bg-surface/40 border border-white/5 rounded-xl px-4 py-3 text-white outline-none font-display font-medium appearance-none"
+                >
+                  <option value="dijkstra">Dijkstra's Algorithm</option>
+                  <option value="astar">A* Search (Heuristic)</option>
+                  <option value="bfs">Breadth-First Search</option>
+                  <option value="dfs">Depth-First Search</option>
+                </select>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex items-center gap-3 w-full lg:w-auto">
+                <NeonButton onClick={resetGrid} variant="outline" className="flex-1 lg:w-auto !p-4">
+                  <RotateCcw size={20} />
+                </NeonButton>
+                <NeonButton 
+                  onClick={visualizeAlgorithm} 
+                  disabled={isPlaying}
+                  className="flex-[2] lg:min-w-[180px] !py-4"
+                >
+                  <Zap size={20} fill="currentColor" />
+                  <span className="font-bold uppercase tracking-widest text-sm">Visualize</span>
+                </NeonButton>
+              </div>
+            </div>
+          </GlassCard>
         </div>
       </div>
     </div>
   );
 }
 
-// Utility functions for grid manipulations
+// Grid Helper Functions
 const getNewGridWithWallToggled = (grid, row, col) => {
-  const newGrid = grid.slice();
+  const newGrid = [...grid];
   const node = newGrid[row][col];
   if (node.isStart || node.isFinish) return newGrid;
   newGrid[row] = [...newGrid[row]];
-  newGrid[row][col] = {
-    ...node,
-    isWall: !node.isWall,
-  };
+  newGrid[row][col] = { ...node, isWall: !node.isWall };
   return newGrid;
 };
 
 const getNewGridWithStartToggled = (grid, row, col) => {
-  const newGrid = grid.slice();
-  const node = newGrid[row][col];
-  if (node.isFinish) return newGrid;
-  
-  // Find old start and clear it
-  for(let r=0; r<grid.length; r++) {
-    for(let c=0; c<grid[0].length; c++) {
-      if(newGrid[r][c].isStart) {
-        newGrid[r] = [...newGrid[r]];
-        newGrid[r][c] = { ...newGrid[r][c], isStart: false };
-      }
-    }
-  }
-  
-  newGrid[row] = [...newGrid[row]];
-  newGrid[row][col] = { ...node, isStart: true, isWall: false };
+  const newGrid = grid.map(r => r.map(n => ({ ...n, isStart: n.row === row && n.col === col, isWall: n.row === row && n.col === col ? false : n.isWall })));
   return newGrid;
 };
 
 const getNewGridWithFinishToggled = (grid, row, col) => {
-  const newGrid = grid.slice();
-  const node = newGrid[row][col];
-  if (node.isStart) return newGrid;
-  
-  // Find old finish and clear it
-  for(let r=0; r<grid.length; r++) {
-    for(let c=0; c<grid[0].length; c++) {
-      if(newGrid[r][c].isFinish) {
-        newGrid[r] = [...newGrid[r]];
-        newGrid[r][c] = { ...newGrid[r][c], isFinish: false };
-      }
-    }
-  }
-  
-  newGrid[row] = [...newGrid[row]];
-  newGrid[row][col] = { ...node, isFinish: true, isWall: false };
+  const newGrid = grid.map(r => r.map(n => ({ ...n, isFinish: n.row === row && n.col === col, isWall: n.row === row && n.col === col ? false : n.isWall })));
   return newGrid;
 };
+

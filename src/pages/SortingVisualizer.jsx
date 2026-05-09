@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion';
 import { useSortingVisualizer } from '../hooks/useSortingVisualizer';
-import { Play, Pause, RotateCcw, FastForward, Settings } from 'lucide-react';
-import ShortcutManager from '../components/common/ShortcutManager';
+import { Play, Pause, RotateCcw, FastForward, Info, Zap, Activity } from 'lucide-react';
+import { GlassCard } from '../components/ui/GlassCard';
+import { NeonButton } from '../components/ui/NeonButton';
 import clsx from 'clsx';
 
 export default function SortingVisualizer() {
@@ -14,160 +15,193 @@ export default function SortingVisualizer() {
 
   const maxVal = Math.max(...array, 1);
 
+  const algorithmInfo = {
+    quick: { title: 'Quick Sort', complexity: 'O(n log n)', space: 'O(log n)' },
+    merge: { title: 'Merge Sort', complexity: 'O(n log n)', space: 'O(n)' },
+    heap: { title: 'Heap Sort', complexity: 'O(n log n)', space: 'O(1)' },
+    insertion: { title: 'Insertion Sort', complexity: 'O(n²)', space: 'O(1)' },
+    selection: { title: 'Selection Sort', complexity: 'O(n²)', space: 'O(1)' },
+    bubble: { title: 'Bubble Sort', complexity: 'O(n²)', space: 'O(1)' },
+  };
+
   return (
-    <div className="flex flex-col h-full gap-6">
-      <ShortcutManager onPlayPause={isPlaying ? pause : play} onReset={generateArray} />
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div className="flex flex-col h-full gap-8 pb-32 lg:pb-0">
+      {/* Header with Algorithm Info */}
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="flex flex-col gap-2">
-          <h1 className="text-4xl font-extrabold tracking-tight font-display text-white">Sorting Visualizer</h1>
-          <p className="text-muted text-lg">Watch and understand how sorting algorithms work.</p>
+          <div className="flex items-center gap-2 text-primary">
+            <Activity size={18} />
+            <span className="text-xs font-bold uppercase tracking-widest">Real-time Visualization</span>
+          </div>
+          <h1 className="text-4xl md:text-5xl font-display font-bold tracking-tight text-white">
+            {algorithmInfo[algorithm].title}
+          </h1>
         </div>
         
-        <div className="flex items-center gap-4 bg-surface/60 p-2 rounded-2xl backdrop-blur-md border border-white/10 shadow-lg">
-          <select 
-            value={algorithm} 
-            onChange={(e) => setAlgorithm(e.target.value)}
-            disabled={isPlaying}
-            className="bg-transparent text-white outline-none font-medium px-4 py-2 border-r border-white/10 cursor-pointer disabled:opacity-50"
-          >
-            <option value="quick" className="bg-surface">Quick Sort</option>
-            <option value="merge" className="bg-surface">Merge Sort</option>
-            <option value="heap" className="bg-surface">Heap Sort</option>
-            <option value="insertion" className="bg-surface">Insertion Sort</option>
-            <option value="selection" className="bg-surface">Selection Sort</option>
-            <option value="bubble" className="bg-surface">Bubble Sort</option>
-          </select>
-          
-          <div className="flex items-center gap-2 px-4">
-            <button 
-              onClick={isPlaying ? pause : play}
-              className="w-10 h-10 flex items-center justify-center rounded-full bg-primary text-white hover:scale-105 hover:shadow-[0_0_15px_rgba(99,102,241,0.5)] transition-all"
-            >
-              {isPlaying ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
-            </button>
-            <button 
-              onClick={step}
-              disabled={isPlaying}
-              className="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-all disabled:opacity-50"
-              title="Step Forward"
-            >
-              <FastForward size={18} />
-            </button>
-            <button 
-              onClick={generateArray}
-              className="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-all text-error hover:text-red-400"
-              title="Reset Array"
-            >
-              <RotateCcw size={18} />
-            </button>
-          </div>
+        <div className="flex items-center gap-3">
+          <GlassCard className="!p-3 flex items-center gap-4 border-primary/20">
+            <div className="flex flex-col">
+              <span className="text-[10px] text-muted font-bold uppercase tracking-tighter">Complexity</span>
+              <span className="text-sm text-primary font-mono font-bold">{algorithmInfo[algorithm].complexity}</span>
+            </div>
+            <div className="w-[1px] h-8 bg-white/10" />
+            <div className="flex flex-col">
+              <span className="text-[10px] text-muted font-bold uppercase tracking-tighter">Space</span>
+              <span className="text-sm text-secondary font-mono font-bold">{algorithmInfo[algorithm].space}</span>
+            </div>
+          </GlassCard>
         </div>
       </header>
 
-      <div className="flex gap-6 items-center bg-surface/30 p-4 rounded-2xl border border-white/5">
-        <div className="flex items-center gap-4 flex-1">
-          <span className="text-sm font-medium text-muted w-20">Size ({size})</span>
-          <input 
-            type="range" min="10" max="200" 
-            value={size} onChange={(e) => setSize(Number(e.target.value))}
-            disabled={isPlaying}
-            className="flex-1 accent-primary"
-          />
-        </div>
-        <div className="flex items-center gap-4 flex-1">
-          <span className="text-sm font-medium text-muted w-20">Speed</span>
-          <input 
-            type="range" min="1" max="100" 
-            value={speed} onChange={(e) => setSpeed(Number(e.target.value))}
-            className="flex-1 accent-secondary"
-          />
-        </div>
-      </div>
-
-      <div className="flex flex-col lg:flex-row gap-6 flex-1 min-h-[400px]">
-        {/* Visualizer Area */}
-        <div className="flex-1 glass-panel rounded-2xl p-6 relative overflow-hidden flex flex-col justify-end">
-          <div className="absolute inset-0 bg-mesh-dark opacity-20 pointer-events-none" />
+      {/* Main Visualizer Area */}
+      <div className="flex-1 min-h-[400px] flex flex-col gap-6">
+        <GlassCard className="flex-1 flex flex-col justify-end !p-8 relative overflow-hidden group">
+          <div className="absolute inset-0 bg-gradient-to-t from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           
-          <div className="relative z-10 w-full h-full flex items-end justify-center gap-[2px] md:gap-1">
+          <div className="relative z-10 w-full h-full flex items-end justify-center gap-[2px] sm:gap-1 lg:gap-2">
             {array.map((value, index) => {
-              let bgColor = "bg-primary/50";
-              if (lockedIndices.has(index)) bgColor = "bg-success shadow-[0_0_10px_rgba(34,197,94,0.5)]";
-              else if (index === pivotIndex) bgColor = "bg-warning shadow-[0_0_10px_rgba(245,158,11,0.5)]";
-              else if (activeIndices.includes(index)) {
-                bgColor = type === 'swap' ? "bg-error shadow-[0_0_10px_rgba(239,68,68,0.5)]" : "bg-secondary shadow-[0_0_10px_rgba(168,85,247,0.5)]";
+              let barColor = "from-primary/20 to-primary/60";
+              let isSpecial = false;
+              
+              if (lockedIndices.has(index)) {
+                barColor = "from-success/40 to-success";
+                isSpecial = true;
+              } else if (index === pivotIndex) {
+                barColor = "from-warning/40 to-warning";
+                isSpecial = true;
+              } else if (activeIndices.includes(index)) {
+                barColor = type === 'swap' ? "from-error/40 to-error" : "from-secondary/40 to-secondary";
+                isSpecial = true;
               }
 
               return (
                 <motion.div
                   key={index}
                   layout
-                  transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-                  className={clsx("rounded-t-md relative flex items-start justify-center", bgColor)}
+                  transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                  className={clsx(
+                    "rounded-full relative flex items-start justify-center transition-all duration-300",
+                    "bg-gradient-to-t shadow-2xl",
+                    barColor
+                  )}
                   style={{
                     height: `${(value / maxVal) * 100}%`,
                     width: `${100 / size}%`,
-                    minWidth: '2px'
+                    minWidth: size > 50 ? '2px' : '4px'
                   }}
                 >
-                  {size <= 30 && (
-                    <span className="absolute -top-6 text-[10px] font-mono text-muted">{value}</span>
+                  {isSpecial && (
+                    <div className="absolute inset-x-0 -top-1 h-1 bg-white rounded-full blur-sm shadow-[0_0_10px_white]" />
+                  )}
+                  {size <= 25 && (
+                    <span className="absolute -top-7 text-[10px] font-mono font-bold text-muted">{value}</span>
                   )}
                 </motion.div>
               );
             })}
           </div>
-        </div>
+        </GlassCard>
 
-        {/* AI Tutor Panel */}
-        <div className="w-full lg:w-80 glass-panel rounded-2xl flex flex-col overflow-hidden border border-primary/20 flex-shrink-0">
-          <div className="bg-primary/10 border-b border-primary/20 p-4 flex items-center gap-2">
-            <Settings size={18} className="text-primary animate-spin-slow" />
-            <h3 className="font-bold text-sm text-primary uppercase tracking-wider">AI Live Tutor</h3>
+        {/* AI Insight Panel - Horizontal for Mobile */}
+        <GlassCard className="border-secondary/20 bg-secondary/5 overflow-hidden">
+          <div className="flex flex-col sm:flex-row items-center gap-6">
+            <div className="w-12 h-12 rounded-2xl bg-secondary/20 text-secondary flex items-center justify-center flex-shrink-0 animate-pulse">
+              <Zap size={24} fill="currentColor" />
+            </div>
+            <div className="flex-1 text-center sm:text-left">
+              <h4 className="font-display font-bold text-white text-lg">AI Assistant</h4>
+              <p className="text-muted text-sm leading-relaxed">
+                {type === '' && 'Ready to visualize. Configure the parameters below and hit play.'}
+                {type === 'compare' && `Evaluating structural order: Comparing index ${activeIndices[0]} and ${activeIndices[1]}.`}
+                {type === 'swap' && `Inversion detected. Swapping elements to maintain sorting invariant.`}
+                {type === 'pivot' && `Pivot point selected at index ${pivotIndex}. Partitioning the workspace.`}
+                {type === 'lock' && `Structural integrity confirmed. Sub-array is now mathematically sorted.`}
+                {type === 'done' && 'Sequence is now strictly monotonic. Sorting process completed successfully.'}
+              </p>
+            </div>
           </div>
-          <div className="p-6 flex-1 flex flex-col items-center justify-center text-center gap-4 relative overflow-hidden">
-             <div className="absolute -top-10 -right-10 w-32 h-32 bg-primary/20 blur-3xl rounded-full pointer-events-none" />
-             <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-secondary/20 blur-3xl rounded-full pointer-events-none" />
-             
-             {type === '' && <p className="text-muted text-sm relative z-10">Waiting to start... press play to begin the algorithm visualization.</p>}
-             {type === 'compare' && (
-               <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="relative z-10">
-                 <div className="w-12 h-12 rounded-full bg-secondary/20 text-secondary flex items-center justify-center mx-auto mb-3"><Settings size={24}/></div>
-                 <h4 className="font-bold text-lg mb-2">Comparing Elements</h4>
-                 <p className="text-sm text-muted">The AI is evaluating if the element at index <span className="text-white font-mono">{activeIndices[0]}</span> is strictly greater/less than the element at <span className="text-white font-mono">{activeIndices[1]}</span> to determine structural order.</p>
-               </motion.div>
-             )}
-             {type === 'swap' && (
-               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="relative z-10">
-                 <div className="w-12 h-12 rounded-full bg-error/20 text-error flex items-center justify-center mx-auto mb-3"><RotateCcw size={24}/></div>
-                 <h4 className="font-bold text-lg mb-2">Swapping Values</h4>
-                 <p className="text-sm text-muted">An inversion was detected. Swapping <span className="text-white font-mono">{activeIndices[0]}</span> and <span className="text-white font-mono">{activeIndices[1]}</span> to satisfy the monotonic constraint.</p>
-               </motion.div>
-             )}
-             {type === 'pivot' && (
-               <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="relative z-10">
-                 <div className="w-12 h-12 rounded-full bg-warning/20 text-warning flex items-center justify-center mx-auto mb-3"><Play size={24}/></div>
-                 <h4 className="font-bold text-lg mb-2">Pivot Selected</h4>
-                 <p className="text-sm text-muted">A pivot point was chosen. The algorithm will now partition the array relative to this value.</p>
-               </motion.div>
-             )}
-             {type === 'lock' && (
-               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="relative z-10">
-                 <div className="w-12 h-12 rounded-full bg-success/20 text-success flex items-center justify-center mx-auto mb-3"><Play size={24}/></div>
-                 <h4 className="font-bold text-lg mb-2">Element Sorted</h4>
-                 <p className="text-sm text-muted">These indices are now mathematically guaranteed to be in their final sorted positions.</p>
-               </motion.div>
-             )}
-             {type === 'done' && (
-               <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="relative z-10">
-                 <div className="w-12 h-12 rounded-full bg-success flex items-center justify-center mx-auto mb-3 text-white"><Settings size={24}/></div>
-                 <h4 className="font-bold text-lg text-success mb-2">Sorting Complete</h4>
-                 <p className="text-sm text-muted">The array has reached a strictly monotonic increasing sequence. Time complexity achieved.</p>
-               </motion.div>
-             )}
+        </GlassCard>
+      </div>
+
+      {/* Control Panel - Sticky for Mobile */}
+      <div className="fixed bottom-24 lg:bottom-12 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-4xl lg:relative lg:bottom-0 lg:left-0 lg:translate-x-0 lg:w-full">
+        <GlassCard className="!p-4 lg:!p-6 border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+          <div className="flex flex-col lg:flex-row items-center gap-6">
+            {/* Algorithm Selector */}
+            <div className="flex-1 w-full lg:w-auto">
+              <div className="flex items-center gap-2 mb-2 px-1 text-muted">
+                <Info size={14} />
+                <span className="text-[10px] font-bold uppercase tracking-widest">Algorithm</span>
+              </div>
+              <select 
+                value={algorithm} 
+                onChange={(e) => setAlgorithm(e.target.value)}
+                disabled={isPlaying}
+                className="w-full bg-surface/40 backdrop-blur-md border border-white/5 rounded-xl px-4 py-3 text-white outline-none font-display font-medium cursor-pointer disabled:opacity-50 appearance-none"
+              >
+                <option value="quick">Quick Sort</option>
+                <option value="merge">Merge Sort</option>
+                <option value="heap">Heap Sort</option>
+                <option value="insertion">Insertion Sort</option>
+                <option value="selection">Selection Sort</option>
+                <option value="bubble">Bubble Sort</option>
+              </select>
+            </div>
+
+            {/* Sliders */}
+            <div className="flex-[2] w-full flex flex-col sm:flex-row gap-6">
+              <div className="flex-1">
+                <div className="flex items-center justify-between mb-2 px-1 text-muted">
+                  <span className="text-[10px] font-bold uppercase tracking-widest">Array Size: {size}</span>
+                </div>
+                <input 
+                  type="range" min="10" max="200" 
+                  value={size} onChange={(e) => setSize(Number(e.target.value))}
+                  disabled={isPlaying}
+                  className="w-full h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-primary"
+                />
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center justify-between mb-2 px-1 text-muted">
+                  <span className="text-[10px] font-bold uppercase tracking-widest">Speed: {speed}%</span>
+                </div>
+                <input 
+                  type="range" min="1" max="100" 
+                  value={speed} onChange={(e) => setSpeed(Number(e.target.value))}
+                  className="w-full h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-secondary"
+                />
+              </div>
+            </div>
+
+            {/* Main Controls */}
+            <div className="flex items-center gap-3 w-full lg:w-auto">
+              <NeonButton 
+                onClick={generateArray} 
+                variant="outline" 
+                className="flex-1 lg:flex-none !p-4 !px-4"
+              >
+                <RotateCcw size={20} />
+              </NeonButton>
+              <NeonButton 
+                onClick={isPlaying ? pause : play} 
+                className="flex-[2] lg:flex-none min-w-[140px] !py-4"
+              >
+                {isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
+                <span className="font-bold">{isPlaying ? 'Pause' : 'Visualize'}</span>
+              </NeonButton>
+              <NeonButton 
+                onClick={step} 
+                variant="outline" 
+                disabled={isPlaying}
+                className="flex-1 lg:flex-none !p-4 !px-4 disabled:opacity-30"
+              >
+                <FastForward size={20} />
+              </NeonButton>
+            </div>
           </div>
-        </div>
+        </GlassCard>
       </div>
     </div>
   );
 }
+

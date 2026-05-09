@@ -1,134 +1,157 @@
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { Play, Code, Cpu, Activity, Zap, Star } from 'lucide-react';
+import { Play, Sparkles, ChevronRight, Activity, Cpu, Globe } from 'lucide-react';
+import { GlassCard } from '../components/ui/GlassCard';
+import { NeonButton } from '../components/ui/NeonButton';
 
 export default function HomePage() {
   const navigate = useNavigate();
 
-  return (
-    <div className="min-h-screen bg-background relative overflow-hidden flex flex-col font-sans text-white">
-      {/* Animated Mesh Background */}
-      <div className="absolute inset-0 bg-mesh-dark opacity-40 mix-blend-screen pointer-events-none" />
-      <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 pointer-events-none" />
+  const stats = [
+    { icon: Activity, label: 'Real-time', value: 'Visuals' },
+    { icon: Cpu, label: 'Optimized', value: 'Algorithms' },
+    { icon: Globe, label: 'Global', value: 'Standards' },
+  ];
 
-      {/* Floating Orbs */}
-      <motion.div 
-        animate={{ y: [0, -20, 0], scale: [1, 1.05, 1] }} 
-        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute top-1/4 -left-20 w-96 h-96 bg-primary/20 rounded-full blur-[120px] pointer-events-none"
-      />
-      <motion.div 
-        animate={{ y: [0, 20, 0], scale: [1, 1.1, 1] }} 
-        transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute bottom-1/4 -right-20 w-96 h-96 bg-secondary/20 rounded-full blur-[120px] pointer-events-none"
-      />
+  return (
+    <div className="min-h-screen bg-background relative overflow-hidden flex flex-col font-sans selection:bg-primary/30">
+      {/* Cinematic Background */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_-20%,hsl(var(--primary)/0.15),transparent_70%)]" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-secondary/5 blur-[150px] rounded-full animate-pulse-slow" />
+        
+        {/* Animated Grid */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,hsl(var(--foreground)/0.03)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--foreground)/0.03)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]" />
+      </div>
 
       {/* Navigation */}
-      <nav className="relative z-10 flex items-center justify-between px-8 py-6 max-w-7xl mx-auto w-full">
-        <div 
+      <nav className="relative z-50 flex items-center justify-between px-6 py-8 max-w-7xl mx-auto w-full">
+        <motion.div 
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
           className="flex items-center gap-3 cursor-pointer group"
-          onClick={() => window.location.href = '/dashboard'}
+          onClick={() => navigate('/dashboard')}
         >
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary p-0.5 shadow-[0_0_20px_rgba(99,102,241,0.5)] group-hover:scale-110 transition-all duration-500">
-            <div className="w-full h-full rounded-[10px] bg-surface overflow-hidden">
-              <img src="/src/assets/logo.png" alt="Algomate" className="w-full h-full object-cover" />
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary to-secondary p-[1px] shadow-2xl shadow-primary/20 group-hover:scale-110 transition-transform duration-500">
+            <div className="w-full h-full rounded-2xl bg-surface flex items-center justify-center overflow-hidden">
+              <div className="w-6 h-6 bg-primary rounded-full blur-sm animate-pulse" />
             </div>
           </div>
-          <span className="font-display font-black text-xl tracking-tight text-white uppercase group-hover:text-primary transition-colors">Algomate</span>
-        </div>
-        <div className="flex items-center gap-6">
+          <span className="font-display font-bold text-2xl tracking-tighter text-white">ALGOMATE</span>
+        </motion.div>
+        
+        <motion.div 
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="hidden md:flex items-center gap-8"
+        >
           <a href="#features" className="text-sm font-medium text-muted hover:text-white transition-colors">Features</a>
-          <a href="#algorithms" className="text-sm font-medium text-muted hover:text-white transition-colors">Algorithms</a>
-          <a href="https://github.com/arupdas0825/algorithm-visualizer" target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm font-medium text-muted hover:text-white transition-colors">
-            <Star size={16} /> GitHub
-          </a>
-          <button 
-            onClick={() => navigate('/dashboard')}
-            className="glass-button px-6 py-2.5 rounded-full text-sm hover:shadow-[0_0_20px_rgba(99,102,241,0.4)]"
-          >
+          <a href="#docs" className="text-sm font-medium text-muted hover:text-white transition-colors">Documentation</a>
+          <NeonButton onClick={() => navigate('/dashboard')} variant="outline" className="px-6 py-2.5 rounded-xl text-sm">
             Launch App
-          </button>
-        </div>
+          </NeonButton>
+        </motion.div>
       </nav>
 
       {/* Hero Section */}
-      <main className="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-4 max-w-5xl mx-auto w-full mt-10">
+      <main className="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-6 max-w-6xl mx-auto w-full pt-20 pb-32">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/30 bg-primary/10 text-primary text-sm font-medium mb-8 shadow-[0_0_15px_rgba(99,102,241,0.2)]"
+          transition={{ duration: 0.8 }}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/20 bg-primary/5 text-primary text-xs font-semibold uppercase tracking-widest mb-10 backdrop-blur-md"
         >
-          <Zap size={16} className="animate-pulse" />
-          <span>V2.0: Now with Cinematic Animations & AI Tutors</span>
+          <Sparkles size={14} className="animate-pulse" />
+          <span>Next Gen Visualization</span>
         </motion.div>
 
         <motion.h1 
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.1, ease: "easeOut" }}
-          className="text-6xl md:text-8xl font-extrabold tracking-tighter leading-[1.1] mb-6 font-display"
+          transition={{ duration: 0.8, delay: 0.1 }}
+          className="text-6xl md:text-[7rem] font-display font-bold tracking-tight leading-[0.9] mb-8 text-white"
         >
-          See Code <br />
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-accent">Come to Life.</span>
+          Visualize Algorithms <br />
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-accent">Like Never Before.</span>
         </motion.h1>
 
         <motion.p 
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
-          className="text-lg md:text-xl text-muted max-w-2xl mb-12"
+          transition={{ duration: 0.8, delay: 0.2 }}
+          className="text-lg md:text-2xl text-muted max-w-3xl mb-14 leading-relaxed font-light"
         >
-          A premium, interactive platform designed to visualize algorithms with stunning clarity. From sorting arrays to finding shortest paths, experience the beauty of computer science.
+          Experience data structures and algorithms through immersive, real-time visual simulations designed for the next generation of developers.
         </motion.p>
 
         <motion.div 
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.3, ease: "easeOut" }}
-          className="flex items-center gap-6 flex-wrap justify-center"
+          transition={{ duration: 0.8, delay: 0.3 }}
+          className="flex flex-col sm:flex-row items-center gap-6 mb-24"
         >
-          <button 
-            onClick={() => navigate('/dashboard')}
-            className="group relative px-8 py-4 rounded-full bg-white text-background font-bold text-lg hover:scale-105 transition-all duration-300 shadow-[0_0_30px_rgba(255,255,255,0.3)] flex items-center gap-2"
-          >
-            Start Visualizing <Play size={20} className="group-hover:translate-x-1 transition-transform" />
-          </button>
-          <button 
-            onClick={() => navigate('/sorting')}
-            className="glass-button px-8 py-4 rounded-full text-lg hover:shadow-[0_0_20px_rgba(99,102,241,0.2)]"
-          >
-            <Code size={20} /> View Sorting
-          </button>
+          <NeonButton onClick={() => navigate('/dashboard')} className="w-full sm:w-auto px-10 py-5 text-lg">
+            Get Started <ChevronRight size={20} />
+          </NeonButton>
+          <NeonButton onClick={() => navigate('/sorting')} variant="outline" className="w-full sm:w-auto px-10 py-5 text-lg backdrop-blur-md">
+            Explore Demo
+          </NeonButton>
         </motion.div>
 
-        {/* Abstract Data Visualization Graphic */}
+        {/* Floating Stats / Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-4xl">
+          {stats.map((stat, i) => (
+            <GlassCard key={i} className="text-left group cursor-default">
+              <div className="flex items-center gap-4">
+                <div className="p-3 rounded-2xl bg-primary/10 text-primary group-hover:scale-110 transition-transform">
+                  <stat.icon size={24} />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-widest text-muted mb-1">{stat.label}</p>
+                  <p className="text-xl font-display font-bold text-white">{stat.value}</p>
+                </div>
+              </div>
+            </GlassCard>
+          ))}
+        </div>
+
+        {/* Abstract Visualization Preview */}
         <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.5, ease: "easeOut" }}
-          className="w-full mt-20 relative h-[400px] perspective-[1000px]"
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1.2, delay: 0.5 }}
+          className="mt-32 w-full max-w-5xl relative aspect-video"
         >
-          <div className="absolute inset-0 cyber-border rounded-2xl overflow-hidden glass-panel transform rotateX-[20deg] scale-95 shadow-2xl flex items-center justify-center group">
-            {/* Minimal mockup of the visualizer */}
-            <div className="w-full h-full p-8 flex items-end justify-center gap-2 opacity-80 group-hover:opacity-100 transition-opacity">
-              {[40, 70, 30, 90, 50, 100, 20, 60, 80].map((h, i) => (
+          <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent z-10" />
+          <GlassCard className="h-full !p-0 overflow-hidden border-primary/20 shadow-primary/5 shadow-2xl">
+            <div className="w-full h-full bg-surface/20 flex items-end justify-between px-12 pb-12 gap-2">
+              {[60, 40, 85, 30, 95, 50, 75, 45, 90, 25, 70, 55, 80, 35, 100].map((h, i) => (
                 <motion.div 
                   key={i}
                   initial={{ height: 0 }}
                   animate={{ height: `${h}%` }}
-                  transition={{ duration: 1, delay: 0.5 + i * 0.1, type: "spring" }}
-                  className="w-12 rounded-t-md bg-gradient-to-t from-primary/20 to-primary/80 border border-primary/50 relative"
+                  transition={{ duration: 1.5, delay: 0.8 + i * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                  className="flex-1 min-w-[4px] rounded-full bg-gradient-to-t from-primary/20 via-primary/60 to-primary relative group"
                 >
-                  <div className="absolute inset-x-0 top-0 h-1 bg-white shadow-[0_0_10px_white]" />
+                  <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-3 h-3 bg-white rounded-full blur-sm opacity-0 group-hover:opacity-100 transition-opacity shadow-[0_0_15px_white]" />
                 </motion.div>
               ))}
             </div>
-            {/* Reflection / overlay effect */}
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background/90" />
-          </div>
+            {/* Play Button Overlay */}
+            <div className="absolute inset-0 flex items-center justify-center bg-black/20 backdrop-blur-[2px] z-20">
+              <motion.button
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                onClick={() => navigate('/sorting')}
+                className="w-20 h-20 rounded-full bg-white text-black flex items-center justify-center shadow-2xl shadow-white/50"
+              >
+                <Play size={32} fill="currentColor" />
+              </motion.button>
+            </div>
+          </GlassCard>
         </motion.div>
       </main>
     </div>
   );
 }
+
