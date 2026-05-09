@@ -66,7 +66,7 @@ export default function Onboarding() {
   const progress = (step / totalSteps) * 100;
 
   return (
-    <div className="fixed inset-0 bg-[#030712] z-[100] flex items-center justify-center overflow-hidden font-sans">
+    <div className="fixed inset-0 bg-[#030712] z-[100] flex items-center justify-center overflow-y-auto font-sans">
       {/* Cinematic Background */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 blur-[120px] rounded-full animate-pulse" />

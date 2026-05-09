@@ -42,7 +42,9 @@
   }
 
   html, body {
-    @apply h-full overflow-hidden;
+    @apply min-h-[100dvh] overflow-x-hidden;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
   }
 
   body {

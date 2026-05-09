@@ -25,7 +25,7 @@ export default function SortingVisualizer() {
   };
 
   return (
-    <div className="flex flex-col h-full gap-8 pb-32 lg:pb-0">
+    <div className="flex flex-col flex-1 gap-8 pb-32 lg:pb-0">
       {/* Header with Algorithm Info */}
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="flex flex-col gap-2">
