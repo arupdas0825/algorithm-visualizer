@@ -16,9 +16,9 @@ export default function Layout() {
   }, []);
 
   return (
-    <div className="flex min-h-[100dvh] bg-background text-foreground transition-colors duration-500 overflow-x-hidden relative">
+    <div className="flex min-h-screen bg-background text-foreground transition-colors duration-500 relative isolate">
       {/* Cinematic Background Elements */}
-      <div className="absolute inset-0 pointer-events-none">
+      <div className="absolute inset-0 pointer-events-none -z-10">
         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 blur-[120px] rounded-full animate-pulse-slow" />
         <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-secondary/10 blur-[120px] rounded-full animate-pulse-slow" style={{ animationDelay: '1.5s' }} />
       </div>
@@ -38,7 +38,7 @@ export default function Layout() {
         )}
       </AnimatePresence>
 
-      <main className="flex-1 flex flex-col min-w-0 min-h-[100dvh] relative">
+      <main className="flex-1 flex flex-col min-w-0 min-h-screen relative z-10">
         {!isCinematic && <Navbar />}
 
         {/* Cinematic Toggle */}
@@ -50,7 +50,7 @@ export default function Layout() {
           {isCinematic ? <Minimize2 size={20} className="relative z-10" /> : <Maximize2 size={20} className="relative z-10" />}
         </button>
 
-        <div className="flex-1 p-4 lg:p-12 pb-40 lg:pb-12 relative z-10">
+        <div className="flex-1 p-4 lg:p-12 pb-[calc(10rem+env(safe-area-inset-bottom))] lg:pb-12 relative z-20">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}

@@ -10,7 +10,7 @@ export const GlassCard = ({ children, className = '', ...props }) => {
       {...props}
     >
       {/* Outer Glow */}
-      <div className="absolute -inset-0.5 bg-gradient-to-r from-primary/20 to-secondary/20 rounded-3xl blur opacity-30 group-hover:opacity-100 transition duration-1000 group-hover:duration-200" />
+      <div className="absolute -inset-0.5 bg-gradient-to-r from-primary/20 to-secondary/20 rounded-3xl blur opacity-30 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 pointer-events-none" />
       
       {/* Main Card */}
       <div className="relative bg-surface/40 backdrop-blur-3xl border border-white/10 rounded-3xl overflow-hidden shadow-2xl">

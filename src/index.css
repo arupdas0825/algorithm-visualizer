@@ -42,9 +42,22 @@
   }
 
   html, body {
-    @apply min-h-[100dvh] overflow-x-hidden;
-    scroll-behavior: smooth;
+    min-height: 100dvh;
+    height: auto !important;
+    overflow-x: hidden;
+    overflow-y: auto !important;
     -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+    position: relative;
+    touch-action: auto;
+  }
+
+  #root {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 1;
   }
 
   body {
@@ -55,6 +68,7 @@
     background-image: 
       radial-gradient(circle at 0% 0%, hsl(var(--primary) / 0.05) 0%, transparent 50%),
       radial-gradient(circle at 100% 100%, hsl(var(--secondary) / 0.05) 0%, transparent 50%);
+    overflow-y: auto;
   }
 
   h1, h2, h3, h4, h5, h6 {

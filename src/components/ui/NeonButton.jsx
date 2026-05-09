@@ -22,12 +22,12 @@ export const NeonButton = ({ children, className = '', variant = 'primary', ...p
     >
       {/* Glossy Overlay */}
       {variant !== 'outline' && (
-        <div className="absolute inset-0 bg-gradient-to-tr from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+        <div className="absolute inset-0 bg-gradient-to-tr from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
       )}
       
       {/* Magnetic Shine */}
       <motion.div
-        className="absolute inset-0 bg-white/20 blur-xl rounded-full"
+        className="absolute inset-0 bg-white/20 blur-xl rounded-full pointer-events-none"
         initial={{ x: '-100%', opacity: 0 }}
         whileHover={{ x: '100%', opacity: 1 }}
         transition={{ duration: 0.8, ease: "easeInOut" }}
