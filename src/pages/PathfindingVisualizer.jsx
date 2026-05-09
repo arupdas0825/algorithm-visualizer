@@ -40,19 +40,27 @@ export default function PathfindingVisualizer() {
   const [mouseIsPressed, setMouseIsPressed] = useState(false);
   const [algorithm, setAlgorithm] = useState('dijkstra');
   const [isPlaying, setIsPlaying] = useState(false);
-  const [mode, setMode] = useState('wall'); // 'wall', 'start', 'end'
-  const [startNodeInfo, setStartNodeInfo] = useState({row: START_NODE_ROW, col: START_NODE_COL});
-  const [finishNodeInfo, setFinishNodeInfo] = useState({row: FINISH_NODE_ROW, col: FINISH_NODE_COL});
+  const [mode, setMode] = useState('wall'); 
+  const [startNodeInfo, setStartNodeInfo] = useState({row: 8, col: 6});
+  const [finishNodeInfo, setFinishNodeInfo] = useState({row: 8, col: 22});
 
-  useEffect(() => {
-    setGrid(getInitialGrid());
+  const getResponsiveGridSize = useCallback(() => {
+    const width = window.innerWidth;
+    if (width < 640) return { rows: 15, cols: 20 };
+    if (width < 1024) return { rows: 20, cols: 35 };
+    return { rows: 22, cols: 45 };
   }, []);
 
+  useEffect(() => {
+    const { rows, cols } = getResponsiveGridSize();
+    setGrid(getInitialGrid(rows, cols));
+  }, [getResponsiveGridSize]);
+
   const algorithmInfo = {
-    dijkstra: { title: "Dijkstra's", complexity: 'O(E + V log V)', desc: 'Guarantees the shortest path.' },
-    astar: { title: 'A* Search', complexity: 'O(E)', desc: 'Uses heuristics for speed.' },
-    bfs: { title: 'BFS', complexity: 'O(V + E)', desc: 'Shortest path on unweighted graphs.' },
-    dfs: { title: 'DFS', complexity: 'O(V + E)', desc: 'Does not guarantee shortest path.' },
+    dijkstra: { title: "Dijkstra's", complexity: 'O(E + V log V)', desc: 'Optimal Pathfinding' },
+    astar: { title: 'A* Search', complexity: 'O(E)', desc: 'Heuristic Optimization' },
+    bfs: { title: 'BFS', complexity: 'O(V + E)', desc: 'Layer Exploration' },
+    dfs: { title: 'DFS', complexity: 'O(V + E)', desc: 'Depth Traversal' },
   };
 
   const handleMouseDown = (row, col) => {
@@ -78,16 +86,6 @@ export default function PathfindingVisualizer() {
     }
   };
 
-  const resetGrid = () => {
-    if (isPlaying) return;
-    const newGrid = getInitialGrid();
-    newGrid[START_NODE_ROW][START_NODE_COL].isStart = false;
-    newGrid[FINISH_NODE_ROW][FINISH_NODE_COL].isFinish = false;
-    newGrid[startNodeInfo.row][startNodeInfo.col].isStart = true;
-    newGrid[finishNodeInfo.row][finishNodeInfo.col].isFinish = true;
-    setGrid(newGrid);
-  };
-
   const visualizeAlgorithm = async () => {
     if (isPlaying) return;
     setIsPlaying(true);
@@ -104,7 +102,7 @@ export default function PathfindingVisualizer() {
     if (algorithm === 'dijkstra') generator = dijkstra(newGrid, startNode, finishNode);
     else if (algorithm === 'bfs') generator = bfs(newGrid, startNode, finishNode);
     else if (algorithm === 'dfs') generator = dfs(newGrid, startNode, finishNode);
-    else if (algorithm === 'astar') generator = astar(newGrid, startNode, finishNode);
+    else if (algorithm === 'astar') generator = astar(newGrid, startNode, finishNode, finishNode);
 
     const animate = async () => {
       while (true) {
@@ -117,7 +115,7 @@ export default function PathfindingVisualizer() {
             nextGrid[value.node.row][value.node.col] = { ...value.node, isVisited: true };
             return nextGrid;
           });
-          await new Promise(r => setTimeout(r, 5));
+          await new Promise(r => setTimeout(r, 2));
         }
       }
 
@@ -132,7 +130,7 @@ export default function PathfindingVisualizer() {
             nextGrid[value.node.row][value.node.col] = { ...value.node, isPath: true };
             return nextGrid;
           });
-          await new Promise(r => setTimeout(r, 20));
+          await new Promise(r => setTimeout(r, 15));
         }
       }
       setIsPlaying(false);
@@ -142,36 +140,37 @@ export default function PathfindingVisualizer() {
   };
 
   return (
-    <div className="flex flex-col flex-1 gap-8 pb-32 lg:pb-0">
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2 text-primary">
-            <Activity size={18} />
-            <span className="text-xs font-bold uppercase tracking-widest">Grid Optimization</span>
+    <div className="flex flex-col flex-1 gap-8 max-w-[1600px] mx-auto w-full min-h-screen">
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 px-6">
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center gap-2 text-secondary">
+            <div className="w-2 h-2 rounded-full bg-secondary animate-pulse shadow-[0_0_8px_hsl(var(--secondary))]" />
+            <span className="text-[10px] font-black uppercase tracking-[0.3em]">AI Navigation Simulator</span>
           </div>
-          <h1 className="text-4xl md:text-5xl font-display font-bold tracking-tight text-white">
-            Pathfinding <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">Visualizer</span>
+          <h1 className="text-4xl md:text-6xl font-display font-bold tracking-tight text-white">
+            Pathfinding <span className="text-transparent bg-clip-text bg-gradient-to-r from-secondary via-accent to-primary">Intelligence</span>
           </h1>
         </div>
 
-        <GlassCard className="!p-3 flex items-center gap-4 border-secondary/20">
+        <GlassCard className="!p-4 py-3 flex items-center gap-6 border-white/5 bg-white/[0.02]">
           <div className="flex flex-col">
-            <span className="text-[10px] text-muted font-bold uppercase tracking-tighter">Algorithm</span>
-            <span className="text-sm text-secondary font-mono font-bold">{algorithmInfo[algorithm].title}</span>
+            <span className="text-[9px] text-white/30 font-black uppercase tracking-widest mb-1">Efficiency</span>
+            <span className="text-base text-secondary font-mono font-bold">{algorithmInfo[algorithm].complexity}</span>
           </div>
-          <div className="w-[1px] h-8 bg-white/10" />
+          <div className="w-[1px] h-10 bg-white/10" />
           <div className="flex flex-col">
-            <span className="text-[10px] text-muted font-bold uppercase tracking-tighter">Big O</span>
-            <span className="text-sm text-accent font-mono font-bold">{algorithmInfo[algorithm].complexity}</span>
+            <span className="text-[9px] text-white/30 font-black uppercase tracking-widest mb-1">Status</span>
+            <span className="text-base text-accent font-mono font-bold">{isPlaying ? 'Executing...' : 'Standby'}</span>
           </div>
         </GlassCard>
       </header>
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col gap-6">
-        <div className="flex-1 relative flex items-center justify-center" onMouseLeave={() => setMouseIsPressed(false)}>
-          <GlassCard className="!p-0 border-white/5 shadow-2xl overflow-hidden bg-background">
-            <div className="flex flex-col">
+      {/* Interactive Grid Canvas */}
+      <div className="flex-1 flex flex-col gap-6 px-6 mb-48">
+        <div className="flex-1 relative flex items-center justify-center p-4" onMouseLeave={() => setMouseIsPressed(false)}>
+          <div className="absolute inset-0 bg-gradient-to-br from-secondary/5 via-transparent to-primary/5 blur-3xl opacity-20 pointer-events-none" />
+          <div className="glass-panel border-white/10 shadow-[0_0_100px_rgba(0,0,0,0.5)] rounded-2xl overflow-hidden p-1 bg-black/40">
+            <div className="flex flex-col bg-black/20">
               {grid.map((row, rowIdx) => (
                 <div key={rowIdx} className="flex">
                   {row.map((node, nodeIdx) => {
@@ -183,24 +182,21 @@ export default function PathfindingVisualizer() {
                         onMouseEnter={() => handleMouseEnter(row, col)}
                         onMouseUp={() => setMouseIsPressed(false)}
                         className={clsx(
-                          'w-6 h-6 sm:w-8 sm:h-8 border-[0.5px] border-white/5 transition-all duration-300 relative group cursor-crosshair',
-                          isWall && 'bg-surface scale-90 rounded-sm shadow-inner',
-                          isVisited && !isPath && 'bg-primary/20 scale-95 border-primary/10',
-                          isPath && 'bg-secondary z-10 shadow-[0_0_15px_rgba(168,85,247,0.8)] scale-100 rounded-[2px]'
+                          'w-4 h-4 sm:w-6 sm:h-6 md:w-7 md:h-7 border-[0.5px] border-white/5 transition-all duration-300 relative group cursor-crosshair',
+                          isWall && 'bg-white/20 scale-90 rounded-sm shadow-[inset_0_0_10px_rgba(0,0,0,0.5)]',
+                          isVisited && !isPath && 'bg-secondary/10 scale-95 animate-pulse',
+                          isPath && 'bg-primary z-10 shadow-[0_0_20px_rgba(99,102,241,0.8)] scale-100 rounded-[2px]'
                         )}
                       >
                         {isStart && (
-                          <div className="absolute inset-0 z-20 flex items-center justify-center bg-success shadow-[0_0_20px_rgba(34,197,94,0.8)] scale-110 rounded-sm">
+                          <div className="absolute inset-0 z-20 flex items-center justify-center bg-secondary shadow-[0_0_25px_rgba(168,85,247,1)] scale-110 rounded-sm">
                             <Navigation size={14} className="text-white fill-white rotate-45" />
                           </div>
                         )}
                         {isFinish && (
-                          <div className="absolute inset-0 z-20 flex items-center justify-center bg-error shadow-[0_0_20px_rgba(239,68,68,0.8)] scale-110 rounded-sm">
+                          <div className="absolute inset-0 z-20 flex items-center justify-center bg-error shadow-[0_0_25px_rgba(239,68,68,1)] scale-110 rounded-sm">
                             <Target size={14} className="text-white" />
                           </div>
-                        )}
-                        {!isWall && !isStart && !isFinish && !isVisited && (
-                          <div className="absolute inset-0 opacity-0 group-hover:opacity-100 bg-primary/10 transition-opacity" />
                         )}
                       </div>
                     );
@@ -208,93 +204,101 @@ export default function PathfindingVisualizer() {
                 </div>
               ))}
             </div>
-          </GlassCard>
+          </div>
         </div>
 
-        {/* AI Control Panel */}
-        <div className="fixed bottom-24 lg:bottom-12 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-4xl lg:relative lg:bottom-0 lg:left-0 lg:translate-x-0 lg:w-full">
-          <GlassCard className="!p-4 lg:!p-6 border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
-            <div className="flex flex-col lg:flex-row items-center gap-6">
-              {/* Toolbelt */}
-              <div className="flex items-center gap-2 bg-surface/40 p-1.5 rounded-2xl border border-white/5 w-full lg:w-auto">
-                <button 
-                  onClick={() => setMode('wall')}
-                  className={clsx(
-                    "flex-1 lg:w-12 lg:h-12 flex flex-col lg:flex-row items-center justify-center gap-2 py-2 lg:p-0 rounded-xl transition-all",
-                    mode === 'wall' ? 'bg-primary/20 text-primary border border-primary/20' : 'text-muted hover:bg-white/5'
-                  )}
-                >
-                  <MousePointer2 size={18} />
-                  <span className="lg:hidden text-[10px] font-bold uppercase">Wall</span>
-                </button>
-                <button 
-                  onClick={() => setMode('start')}
-                  className={clsx(
-                    "flex-1 lg:w-12 lg:h-12 flex flex-col lg:flex-row items-center justify-center gap-2 py-2 lg:p-0 rounded-xl transition-all",
-                    mode === 'start' ? 'bg-success/20 text-success border border-success/20' : 'text-muted hover:bg-white/5'
-                  )}
-                >
-                  <Navigation size={18} />
-                  <span className="lg:hidden text-[10px] font-bold uppercase">Start</span>
-                </button>
-                <button 
-                  onClick={() => setMode('end')}
-                  className={clsx(
-                    "flex-1 lg:w-12 lg:h-12 flex flex-col lg:flex-row items-center justify-center gap-2 py-2 lg:p-0 rounded-xl transition-all",
-                    mode === 'end' ? 'bg-error/20 text-error border border-error/20' : 'text-muted hover:bg-white/5'
-                  )}
-                >
-                  <Target size={18} />
-                  <span className="lg:hidden text-[10px] font-bold uppercase">End</span>
-                </button>
-                <div className="w-[1px] h-8 bg-white/10 mx-1" />
-                <button 
-                  onClick={() => {
-                    const newGrid = grid.map(row => row.map(node => ({
-                      ...node, isWall: Math.random() < 0.3 && !node.isStart && !node.isFinish
-                    })));
-                    setGrid(newGrid);
-                  }}
-                  disabled={isPlaying}
-                  className="flex-1 lg:px-4 lg:h-12 flex flex-col lg:flex-row items-center gap-2 py-2 lg:p-0 rounded-xl text-muted hover:bg-white/5 disabled:opacity-30 transition-all"
-                >
-                  <Cpu size={18} />
-                  <span className="text-[10px] font-bold uppercase">Maze</span>
-                </button>
+        {/* Floating AI Insight Dock */}
+        <div className="max-w-3xl mx-auto w-full">
+          <GlassCard className="border-secondary/10 bg-secondary/5 py-4 px-6 rounded-[2rem]">
+            <div className="flex items-center gap-6">
+              <div className="w-12 h-12 rounded-2xl bg-secondary/20 text-secondary flex items-center justify-center flex-shrink-0 shadow-[0_0_20px_rgba(168,85,247,0.3)]">
+                <Cpu size={24} />
               </div>
-
-              {/* Algorithm Picker */}
-              <div className="flex-1 w-full">
-                <select 
-                  value={algorithm} 
-                  onChange={(e) => setAlgorithm(e.target.value)}
-                  disabled={isPlaying}
-                  className="w-full bg-surface/40 border border-white/5 rounded-xl px-4 py-3 text-white outline-none font-display font-medium appearance-none"
-                >
-                  <option value="dijkstra">Dijkstra's Algorithm</option>
-                  <option value="astar">A* Search (Heuristic)</option>
-                  <option value="bfs">Breadth-First Search</option>
-                  <option value="dfs">Depth-First Search</option>
-                </select>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex items-center gap-3 w-full lg:w-auto">
-                <NeonButton onClick={resetGrid} variant="outline" className="flex-1 lg:w-auto !p-4">
-                  <RotateCcw size={20} />
-                </NeonButton>
-                <NeonButton 
-                  onClick={visualizeAlgorithm} 
-                  disabled={isPlaying}
-                  className="flex-[2] lg:min-w-[180px] !py-4"
-                >
-                  <Zap size={20} fill="currentColor" />
-                  <span className="font-bold uppercase tracking-widest text-sm">Visualize</span>
-                </NeonButton>
+              <div className="flex-1">
+                <h4 className="text-[10px] font-black text-secondary uppercase tracking-[0.2em] mb-1">Intelligence Status</h4>
+                <p className="text-white/70 text-sm leading-relaxed font-medium">
+                  {isPlaying ? `Mapping optimal trajectory using ${algorithmInfo[algorithm].title}...` : `System idle. Select algorithm and define start/end vectors.`}
+                </p>
               </div>
             </div>
           </GlassCard>
         </div>
+      </div>
+
+      {/* Premium Floating Control Dock */}
+      <div className="fixed bottom-24 lg:bottom-12 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-5xl">
+        <GlassCard className="!p-6 border-white/10 shadow-[0_25px_80px_rgba(0,0,0,0.6)] backdrop-blur-3xl rounded-[3rem]">
+          <div className="flex flex-col lg:flex-row items-center gap-8">
+            {/* Toolbelt & Mode Toggle */}
+            <div className="flex items-center gap-3 bg-white/5 p-2 rounded-2xl border border-white/10 w-full lg:w-auto">
+              {[
+                { id: 'wall', icon: MousePointer2, label: 'Wall', color: 'primary' },
+                { id: 'start', icon: Navigation, label: 'Start', color: 'secondary' },
+                { id: 'end', icon: Target, label: 'End', color: 'error' }
+              ].map(t => (
+                <button 
+                  key={t.id}
+                  onClick={() => setMode(t.id)}
+                  className={clsx(
+                    "flex-1 lg:w-14 lg:h-14 flex items-center justify-center rounded-xl transition-all",
+                    mode === t.id ? `bg-${t.color} text-white shadow-lg` : 'text-white/40 hover:bg-white/10'
+                  )}
+                >
+                  <t.icon size={22} />
+                </button>
+              ))}
+              <div className="w-[1px] h-10 bg-white/10 mx-2" />
+              <button 
+                onClick={() => {
+                  const newGrid = grid.map(row => row.map(node => ({
+                    ...node, isWall: Math.random() < 0.3 && !node.isStart && !node.isFinish
+                  })));
+                  setGrid(newGrid);
+                }}
+                disabled={isPlaying}
+                className="px-6 h-14 flex items-center gap-3 rounded-xl text-white/60 hover:text-white hover:bg-white/10 transition-all disabled:opacity-20 font-bold uppercase tracking-widest text-[10px]"
+              >
+                <Cpu size={18} />
+                <span>Maze Gen</span>
+              </button>
+            </div>
+
+            {/* Algorithm Selector */}
+            <div className="flex-1 w-full">
+              <label className="text-[10px] font-black text-white/30 uppercase tracking-widest ml-1 mb-2 block">Computational Core</label>
+              <select 
+                value={algorithm} 
+                onChange={(e) => setAlgorithm(e.target.value)}
+                disabled={isPlaying}
+                className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-white outline-none font-bold text-sm cursor-pointer disabled:opacity-50 appearance-none hover:bg-white/10 transition-colors"
+              >
+                <option value="dijkstra">Dijkstra's Optimization</option>
+                <option value="astar">A* Heuristic Search</option>
+                <option value="bfs">Breadth-First Expansion</option>
+                <option value="dfs">Depth-First Traversal</option>
+              </select>
+            </div>
+
+            {/* Action Group */}
+            <div className="flex items-center gap-4 w-full lg:w-auto">
+              <NeonButton 
+                onClick={() => setGrid(getInitialGrid(grid.length, grid[0].length))} 
+                variant="outline" 
+                className="flex-1 lg:flex-none !w-16 !h-16 rounded-2xl border-white/5"
+              >
+                <RotateCcw size={22} />
+              </NeonButton>
+              <NeonButton 
+                onClick={visualizeAlgorithm} 
+                disabled={isPlaying}
+                className="flex-[2] lg:min-w-[200px] !h-16 rounded-2xl shadow-xl shadow-secondary/20 bg-secondary hover:bg-secondary/80"
+              >
+                <Zap size={22} fill="currentColor" />
+                <span className="font-black text-sm uppercase tracking-[0.2em] ml-3">Visualize</span>
+              </NeonButton>
+            </div>
+          </div>
+        </GlassCard>
       </div>
     </div>
   );

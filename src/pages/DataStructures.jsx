@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Layers, ListPlus, ListMinus, ArrowRight } from 'lucide-react';
+import { Layers, ListPlus, ListMinus, ArrowRight, Database, Hash, GitBranch, Binary, Trash2, Plus } from 'lucide-react';
+import { GlassCard } from '../components/ui/GlassCard';
+import { NeonButton } from '../components/ui/NeonButton';
 import clsx from 'clsx';
 
 export default function DataStructures() {
@@ -11,195 +13,243 @@ export default function DataStructures() {
   const handlePush = () => {
     if (!inputValue) return;
     const val = parseInt(inputValue);
-    if (dsType === 'stack') setItems(prev => [...prev, val]);
-    else setItems(prev => [...prev, val]); // Queue also pushes to end
+    setItems(prev => [...prev, val]);
     setInputValue('');
   };
 
   const handlePop = () => {
     if (items.length === 0) return;
     if (dsType === 'stack') {
-      setItems(prev => prev.slice(0, -1)); // Pop from end
+      setItems(prev => prev.slice(0, -1));
     } else {
-      setItems(prev => prev.slice(1)); // Dequeue from front
+      setItems(prev => prev.slice(1));
     }
   };
 
+  const clearData = () => setItems([]);
+
+  const getDSIcon = (type) => {
+    switch (type) {
+      case 'stack': return Layers;
+      case 'queue': return Database;
+      case 'linkedlist': return GitBranch;
+      case 'hash': return Hash;
+      case 'heap': return Binary;
+      default: return Database;
+    }
+  };
+
+  const ActiveIcon = getDSIcon(dsType);
+
   return (
-    <div className="flex flex-col h-full gap-6">
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-4xl font-extrabold tracking-tight font-display text-white">Data Structures</h1>
-          <p className="text-muted text-lg">Interactive deep-dive into basic abstract data types.</p>
-        </div>
-        
-        <div className="flex items-center gap-4 bg-surface/60 p-2 rounded-2xl backdrop-blur-md border border-white/10 shadow-lg">
-          <select 
-            value={dsType} 
-            onChange={(e) => { setDsType(e.target.value); setItems([]); }}
-            className="bg-transparent text-white outline-none font-medium px-4 py-2 border-r border-white/10 cursor-pointer"
-          >
-            <option value="stack" className="bg-surface">Stack (LIFO)</option>
-            <option value="queue" className="bg-surface">Queue (FIFO)</option>
-            <option value="linkedlist" className="bg-surface">Linked List</option>
-            <option value="hash" className="bg-surface">Hash Table</option>
-            <option value="heap" className="bg-surface">Binary Heap</option>
-          </select>
-          
-          <div className="flex items-center gap-2 px-4">
-            <input 
-              type="number" 
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              placeholder="Value"
-              className="w-20 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-white outline-none focus:border-primary/50"
-              onKeyDown={(e) => e.key === 'Enter' && handlePush()}
-            />
-            <button 
-              onClick={handlePush}
-              className="px-4 py-2 flex items-center justify-center rounded-lg bg-primary/20 text-primary hover:bg-primary/30 transition-all text-sm font-bold"
-            >
-              <ListPlus size={16} className="mr-1"/> {dsType === 'stack' ? 'Push' : 'Enqueue'}
-            </button>
-            <button 
-              onClick={handlePop}
-              className="px-4 py-2 flex items-center justify-center rounded-lg bg-error/20 text-error hover:bg-error/30 transition-all text-sm font-bold"
-            >
-              <ListMinus size={16} className="mr-1"/> {dsType === 'stack' ? 'Pop' : 'Dequeue'}
-            </button>
+    <div className="flex flex-col flex-1 gap-8 max-w-7xl mx-auto w-full min-h-screen">
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 px-6">
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center gap-2 text-primary">
+            <div className="w-2 h-2 rounded-full bg-primary animate-pulse shadow-[0_0_8px_hsl(var(--primary))]" />
+            <span className="text-[10px] font-black uppercase tracking-[0.3em]">Memory Architecture</span>
           </div>
+          <h1 className="text-4xl md:text-6xl font-display font-bold tracking-tight text-white leading-tight">
+            Abstract <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-accent">Data Types</span>
+          </h1>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <GlassCard className="!p-4 py-3 flex items-center gap-6 border-white/5 bg-white/[0.02]">
+            <div className="flex flex-col">
+              <span className="text-[9px] text-white/30 font-black uppercase tracking-widest mb-1">Complexity</span>
+              <span className="text-base text-primary font-mono font-bold">O(1)</span>
+            </div>
+            <div className="w-[1px] h-10 bg-white/10" />
+            <div className="flex flex-col">
+              <span className="text-[9px] text-white/30 font-black uppercase tracking-widest mb-1">State</span>
+              <span className="text-base text-secondary font-mono font-bold">{items.length} Nodes</span>
+            </div>
+          </GlassCard>
         </div>
       </header>
 
-      <div className="flex-1 glass-panel rounded-2xl p-8 relative overflow-hidden flex flex-col">
-        <div className="absolute inset-0 bg-mesh-dark opacity-20 pointer-events-none" />
-        
-        <div className="relative z-10 flex-1 flex flex-col items-center justify-center gap-12">
-          {dsType === 'stack' && (
-            <div className="flex flex-col-reverse items-center justify-end w-64 h-96 border-b-4 border-x-4 border-white/20 rounded-b-xl p-4 gap-2 bg-black/20">
-              <AnimatePresence>
-                {items.map((item, idx) => (
-                  <motion.div
-                    key={`${idx}-${item}`}
-                    initial={{ opacity: 0, y: -50, scale: 0.8 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, x: 50, scale: 0.8 }}
-                    className={clsx(
-                      "w-full h-12 flex items-center justify-center font-bold text-lg rounded-lg shadow-lg border border-white/10",
-                      idx === items.length - 1 ? "bg-primary text-white" : "bg-surface text-muted"
-                    )}
-                  >
-                    {item}
-                    {idx === items.length - 1 && <span className="absolute -right-16 text-sm text-primary font-mono bg-primary/10 px-2 py-1 rounded">TOP</span>}
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-              {items.length === 0 && <span className="text-muted text-sm my-auto">Stack is Empty</span>}
-            </div>
-          )}
-
-          {dsType === 'queue' && (
-            <div className="flex items-center justify-start w-full max-w-4xl h-48 border-y-4 border-white/20 p-4 gap-4 bg-black/20 overflow-x-auto">
-              <AnimatePresence>
-                {items.map((item, idx) => (
-                  <motion.div
-                    key={`${idx}-${item}`}
-                    initial={{ opacity: 0, x: 50, scale: 0.8 }}
-                    animate={{ opacity: 1, x: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 50, scale: 0.8 }}
-                    className={clsx(
-                      "w-20 h-20 flex-shrink-0 flex flex-col items-center justify-center font-bold text-xl rounded-lg shadow-lg border border-white/10 relative",
-                      idx === 0 ? "bg-secondary text-white" : idx === items.length - 1 ? "bg-primary text-white" : "bg-surface text-muted"
-                    )}
-                  >
-                    {item}
-                    {idx === 0 && <span className="absolute -bottom-8 text-xs text-secondary font-mono bg-secondary/10 px-2 py-1 rounded">FRONT</span>}
-                    {idx === items.length - 1 && items.length > 1 && <span className="absolute -bottom-8 text-xs text-primary font-mono bg-primary/10 px-2 py-1 rounded">REAR</span>}
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-              {items.length === 0 && <span className="text-muted w-full text-center text-sm">Queue is Empty</span>}
-            </div>
-          )}
-
-          {dsType === 'linkedlist' && (
-            <div className="flex items-center justify-center w-full h-48 p-4 gap-2 overflow-x-auto">
-              <AnimatePresence>
-                {items.map((item, idx) => (
-                  <div key={`${idx}-${item}`} className="flex items-center gap-2">
+      <div className="flex-1 flex flex-col gap-6 px-6 mb-48">
+        <div className="flex-1 min-h-[550px] relative glass-panel border-white/10 rounded-[3rem] overflow-hidden bg-black/40 p-8 flex items-center justify-center">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,hsl(var(--primary)/0.03)_0%,transparent_70%)] pointer-events-none" />
+          
+          <div className="relative z-10 w-full h-full flex flex-col items-center justify-center overflow-auto scrollbar-hide">
+            {dsType === 'stack' && (
+              <div className="flex flex-col-reverse items-center justify-end w-72 h-[450px] border-b-8 border-x-8 border-white/5 rounded-b-[3rem] p-6 gap-3 bg-white/[0.02] shadow-2xl relative">
+                <AnimatePresence>
+                  {items.map((item, idx) => (
                     <motion.div
-                      initial={{ opacity: 0, scale: 0 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      className="w-24 h-16 flex rounded-lg shadow-[0_0_15px_rgba(99,102,241,0.2)] border border-primary/30 overflow-hidden"
+                      key={`${idx}-${item}`}
+                      initial={{ opacity: 0, y: -100, scale: 0.8 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, x: 200, scale: 0.8 }}
+                      className={clsx(
+                        "w-full h-16 flex items-center justify-center font-display font-black text-xl rounded-2xl shadow-xl border transition-all duration-500",
+                        idx === items.length - 1 
+                          ? "bg-primary border-primary/50 text-white shadow-primary/20 scale-105 z-20" 
+                          : "bg-surface/60 border-white/10 text-white/40"
+                      )}
                     >
-                      <div className="flex-1 bg-surface flex items-center justify-center font-bold text-white text-lg">{item}</div>
-                      <div className="w-8 bg-primary/20 border-l border-primary/30 flex items-center justify-center text-primary text-xs">next</div>
+                      {item}
+                      {idx === items.length - 1 && (
+                        <motion.div 
+                          layoutId="top-indicator"
+                          className="absolute -right-24 bg-primary/10 border border-primary/20 px-3 py-1.5 rounded-xl text-[10px] text-primary font-black uppercase tracking-widest"
+                        >
+                          Top Pointer
+                        </motion.div>
+                      )}
                     </motion.div>
-                    {idx < items.length - 1 && (
-                      <motion.div initial={{ width: 0 }} animate={{ width: 40 }} className="flex items-center overflow-hidden">
-                        <ArrowRight className="text-primary animate-pulse" />
+                  ))}
+                </AnimatePresence>
+                {items.length === 0 && <span className="text-white/20 font-black uppercase tracking-[0.2em] text-xs my-auto">Stack Terminated</span>}
+              </div>
+            )}
+
+            {dsType === 'queue' && (
+              <div className="flex items-center justify-start w-full max-w-5xl h-64 border-y-8 border-white/5 p-8 gap-6 bg-white/[0.02] rounded-[2.5rem] overflow-x-auto scrollbar-hide">
+                <AnimatePresence>
+                  {items.map((item, idx) => (
+                    <motion.div
+                      key={`${idx}-${item}`}
+                      initial={{ opacity: 0, x: 100, scale: 0.8 }}
+                      animate={{ opacity: 1, x: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 100, scale: 0.8 }}
+                      className={clsx(
+                        "w-24 h-24 flex-shrink-0 flex flex-col items-center justify-center font-display font-black text-2xl rounded-3xl shadow-xl border relative transition-all duration-500",
+                        idx === 0 
+                          ? "bg-secondary border-secondary/50 text-white shadow-secondary/20 scale-110 z-20" 
+                          : idx === items.length - 1 
+                            ? "bg-primary border-primary/50 text-white shadow-primary/20" 
+                            : "bg-surface/60 border-white/10 text-white/40"
+                      )}
+                    >
+                      {item}
+                      {idx === 0 && <span className="absolute -top-12 text-[9px] text-secondary font-black bg-secondary/10 px-3 py-1.5 rounded-xl uppercase tracking-widest">Front</span>}
+                      {idx === items.length - 1 && items.length > 1 && <span className="absolute -top-12 text-[9px] text-primary font-black bg-primary/10 px-3 py-1.5 rounded-xl uppercase tracking-widest">Rear</span>}
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+                {items.length === 0 && <span className="text-white/20 font-black uppercase tracking-[0.2em] text-xs w-full text-center">Queue Depleted</span>}
+              </div>
+            )}
+
+            {dsType === 'linkedlist' && (
+              <div className="flex items-center justify-center w-full h-64 p-8 gap-4 overflow-x-auto scrollbar-hide">
+                <AnimatePresence>
+                  {items.map((item, idx) => (
+                    <div key={`${idx}-${item}`} className="flex items-center gap-4">
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.5 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="w-32 h-20 flex rounded-2xl shadow-2xl border border-primary/30 overflow-hidden bg-white/5 backdrop-blur-3xl group hover:border-primary transition-all duration-500"
+                      >
+                        <div className="flex-1 flex items-center justify-center font-display font-black text-white text-xl">{item}</div>
+                        <div className="w-10 bg-primary/10 border-l border-primary/20 flex items-center justify-center text-primary/40 group-hover:text-primary transition-colors">
+                          <GitBranch size={16} />
+                        </div>
                       </motion.div>
-                    )}
+                      {idx < items.length - 1 && (
+                        <motion.div initial={{ width: 0 }} animate={{ width: 48 }} className="flex items-center">
+                          <div className="h-[2px] flex-1 bg-gradient-to-r from-primary to-transparent" />
+                          <ArrowRight className="text-primary -ml-2" size={24} />
+                        </motion.div>
+                      )}
+                    </div>
+                  ))}
+                </AnimatePresence>
+                {items.length === 0 && <span className="text-white/20 font-black uppercase tracking-[0.2em] text-xs">No Pointer References</span>}
+              </div>
+            )}
+
+            {dsType === 'hash' && (
+              <div className="flex flex-col gap-4 w-full max-w-2xl h-[450px] overflow-y-auto pr-6 scrollbar-hide">
+                {Array.from({length: 8}).map((_, bucketIdx) => (
+                  <div key={bucketIdx} className="flex gap-6 w-full items-center group">
+                    <div className="w-16 h-16 flex-shrink-0 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center font-display font-black text-white/20 group-hover:text-primary group-hover:border-primary/30 transition-all duration-500 text-lg">
+                      {bucketIdx}
+                    </div>
+                    <div className="flex-1 flex gap-3 overflow-x-auto scrollbar-hide p-2">
+                      {items.filter(item => item % 8 === bucketIdx).map((item, idx) => (
+                         <motion.div 
+                          key={idx} 
+                          initial={{scale:0}} 
+                          animate={{scale:1}} 
+                          className="w-14 h-14 bg-secondary/10 border border-secondary/30 text-secondary font-black flex items-center justify-center rounded-2xl shadow-xl group-hover:scale-105 transition-all"
+                         >
+                           {item}
+                         </motion.div>
+                      ))}
+                    </div>
                   </div>
                 ))}
-              </AnimatePresence>
-              {items.length === 0 && <span className="text-muted text-sm">List is Empty</span>}
-            </div>
-          )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
 
-          {dsType === 'hash' && (
-            <div className="flex flex-col gap-2 w-full max-w-lg h-96 overflow-y-auto pr-4">
-              {Array.from({length: 8}).map((_, bucketIdx) => (
-                <div key={bucketIdx} className="flex gap-4 w-full">
-                  <div className="w-12 h-12 flex-shrink-0 bg-surface border border-white/10 rounded-lg flex items-center justify-center font-mono text-muted">{bucketIdx}</div>
-                  <div className="flex-1 flex gap-2 overflow-x-auto">
-                    {items.filter(item => item % 8 === bucketIdx).map((item, idx) => (
-                       <motion.div key={idx} initial={{scale:0}} animate={{scale:1}} className="w-12 h-12 bg-secondary/20 border border-secondary/50 text-secondary font-bold flex items-center justify-center rounded-lg shadow-[0_0_10px_rgba(168,85,247,0.3)]">
-                         {item}
-                       </motion.div>
-                    ))}
-                  </div>
-                </div>
+      {/* Premium Floating Control Dock */}
+      <div className="fixed bottom-24 lg:bottom-12 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-6xl">
+        <GlassCard className="!p-6 border-white/10 shadow-[0_25px_80px_rgba(0,0,0,0.6)] backdrop-blur-3xl rounded-[3rem]">
+          <div className="flex flex-col lg:flex-row items-center gap-8">
+            {/* DS Type Selector */}
+            <div className="flex items-center gap-2 bg-white/5 p-2 rounded-2xl border border-white/10 w-full lg:w-auto overflow-x-auto scrollbar-hide">
+              {[
+                { id: 'stack', label: 'Stack' },
+                { id: 'queue', label: 'Queue' },
+                { id: 'linkedlist', label: 'Linked List' },
+                { id: 'hash', label: 'Hash Table' }
+              ].map(t => (
+                <button 
+                  key={t.id}
+                  onClick={() => { setDsType(t.id); clearData(); }}
+                  className={clsx(
+                    "flex-1 px-6 h-14 whitespace-nowrap rounded-xl transition-all font-black text-[10px] uppercase tracking-widest",
+                    dsType === t.id ? "bg-primary text-white shadow-lg shadow-primary/20" : "text-white/40 hover:bg-white/10"
+                  )}
+                >
+                  {t.label}
+                </button>
               ))}
             </div>
-          )}
 
-          {dsType === 'heap' && (
-            <div className="flex flex-col items-center gap-8 w-full">
-              <div className="flex gap-2 p-4 bg-surface/50 rounded-xl border border-white/5 overflow-x-auto max-w-full">
-                {items.map((item, idx) => (
-                  <motion.div key={idx} layout className="flex flex-col items-center gap-1">
-                    <span className="text-[10px] font-mono text-muted">{idx}</span>
-                    <div className="w-10 h-10 bg-primary/20 border border-primary/50 flex items-center justify-center rounded font-bold text-white">
-                      {item}
-                    </div>
-                  </motion.div>
-                ))}
+            {/* Input Interface */}
+            <div className="flex-1 w-full flex items-center gap-4">
+              <div className="flex-1 relative">
+                <input 
+                  type="number" 
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  placeholder="Insert Node Value..."
+                  className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4.5 text-white outline-none focus:border-primary/50 font-black text-sm transition-all placeholder:text-white/20"
+                  onKeyDown={(e) => e.key === 'Enter' && handlePush()}
+                />
               </div>
-              
-              <div className="relative w-full h-64 overflow-hidden">
-                {items.map((item, i) => {
-                   const level = Math.floor(Math.log2(i + 1));
-                   const posInLevel = i - (Math.pow(2, level) - 1);
-                   const numInLevel = Math.pow(2, level);
-                   const x = (posInLevel + 0.5) * (100 / numInLevel);
-                   const y = level * 60 + 20;
-
-                   return (
-                     <motion.div
-                       key={i}
-                       layout
-                       className="absolute w-10 h-10 -ml-5 bg-surface border-2 border-primary/50 rounded-full flex items-center justify-center font-bold text-white text-sm shadow-lg z-10"
-                       style={{ left: `${x}%`, top: `${y}px` }}
-                     >
-                       {item}
-                     </motion.div>
-                   )
-                })}
-              </div>
+              <NeonButton onClick={handlePush} className="!w-16 !h-16 rounded-2xl bg-primary shadow-xl shadow-primary/20">
+                <Plus size={24} />
+              </NeonButton>
             </div>
-          )}
-        </div>
+
+            {/* Action Buttons */}
+            <div className="flex items-center gap-4 pl-0 lg:pl-8 lg:border-l border-white/10">
+              <NeonButton 
+                onClick={handlePop} 
+                variant="outline" 
+                className="!px-8 h-16 rounded-2xl border-white/5 hover:text-error hover:border-error/20 transition-all font-black text-[10px] uppercase tracking-widest"
+              >
+                {dsType === 'stack' ? 'Pop Node' : 'Dequeue Node'}
+              </NeonButton>
+              <NeonButton 
+                onClick={clearData} 
+                variant="outline" 
+                className="!w-16 !h-16 rounded-2xl border-white/5 hover:text-error transition-all"
+              >
+                <Trash2 size={22} />
+              </NeonButton>
+            </div>
+          </div>
+        </GlassCard>
       </div>
     </div>
   );

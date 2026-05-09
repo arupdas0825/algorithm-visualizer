@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Play, RotateCcw, Activity, Zap } from 'lucide-react';
+import { GlassCard } from '../components/ui/GlassCard';
+import { NeonButton } from '../components/ui/NeonButton';
 import { bubbleSort } from '../algorithms/sorting/bubble';
 import { quickSort } from '../algorithms/sorting/quick';
 import { mergeSort } from '../algorithms/sorting/merge';
@@ -79,21 +81,36 @@ export default function ComparisonMode() {
     setIsPlaying(false);
   };
 
-  const Visualizer = ({ array, algo, stats, color }) => (
-    <div className="flex-1 glass-panel p-6 rounded-2xl flex flex-col gap-4 border border-white/5 relative overflow-hidden">
-      <div className={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${color} opacity-10 blur-3xl rounded-full`} />
-      <div className="flex justify-between items-center relative z-10">
-        <h3 className="text-xl font-bold capitalize">{algo} Sort</h3>
-        <div className="flex gap-4 text-xs font-mono">
-          <span className="text-muted">COMPARES: <span className="text-white">{stats.compares}</span></span>
-          <span className="text-muted">SWAPS: <span className="text-white">{stats.swaps}</span></span>
+  const Visualizer = ({ array, algo, stats, color, title }) => (
+    <div className="flex-1 glass-panel p-8 rounded-[2.5rem] flex flex-col gap-6 border border-white/5 relative overflow-hidden bg-white/[0.02]">
+      <div className={`absolute top-0 right-0 w-64 h-64 bg-gradient-to-br ${color} opacity-[0.03] blur-[100px] rounded-full`} />
+      
+      <div className="flex flex-col gap-1 relative z-10">
+        <span className="text-[9px] font-black uppercase tracking-[0.3em] text-white/30">{title}</span>
+        <div className="flex justify-between items-center">
+          <h3 className="text-2xl font-display font-black capitalize text-white">{algo} Engine</h3>
+          <div className="flex gap-6">
+            <div className="flex flex-col items-end">
+              <span className="text-[8px] font-black text-white/20 uppercase tracking-tighter">Comparisons</span>
+              <span className="text-sm font-mono font-bold text-primary">{stats.compares}</span>
+            </div>
+            <div className="flex flex-col items-end">
+              <span className="text-[8px] font-black text-white/20 uppercase tracking-tighter">Mutations</span>
+              <span className="text-sm font-mono font-bold text-secondary">{stats.swaps}</span>
+            </div>
+          </div>
         </div>
       </div>
-      <div className="flex-1 flex items-end justify-center gap-1 min-h-[200px]">
+
+      <div className="flex-1 flex items-end justify-center gap-1.5 min-h-[300px] px-4">
         {array.map((val, i) => (
-          <div 
+          <motion.div 
+            layout
             key={i} 
-            className={`w-full rounded-t-sm transition-all duration-100 ${color.replace('from-', 'bg-').split(' ')[0]}`}
+            className={clsx(
+              "flex-1 rounded-t-lg transition-all duration-300 shadow-lg",
+              color.split(' ')[0].replace('from-', 'bg-')
+            )}
             style={{ height: `${val}%` }}
           />
         ))}
@@ -102,36 +119,78 @@ export default function ComparisonMode() {
   );
 
   return (
-    <div className="flex flex-col h-full gap-6">
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-4xl font-extrabold tracking-tight font-display text-white">Algorithm Battle</h1>
-          <p className="text-muted text-lg">Side-by-side performance comparison.</p>
-        </div>
-        
-        <div className="flex items-center gap-4 bg-surface/60 p-2 rounded-2xl backdrop-blur-md border border-white/10 shadow-lg">
-          <select value={algo1} onChange={e => setAlgo1(e.target.value)} className="bg-transparent text-white outline-none font-medium px-4 py-2 border-r border-white/10 cursor-pointer">
-            {Object.keys(ALGORITHMS).map(a => <option key={a} value={a} className="bg-surface">{a} Sort</option>)}
-          </select>
-          <div className="px-4 text-primary font-bold">VS</div>
-          <select value={algo2} onChange={e => setAlgo2(e.target.value)} className="bg-transparent text-white outline-none font-medium px-4 py-2 border-l border-white/10 cursor-pointer">
-            {Object.keys(ALGORITHMS).map(a => <option key={a} value={a} className="bg-surface">{a} Sort</option>)}
-          </select>
-          
-          <div className="flex gap-2 px-4">
-            <button onClick={runComparison} disabled={isPlaying} className="px-6 h-10 bg-primary text-white font-bold rounded-xl flex items-center gap-2 hover:scale-105 transition-all disabled:opacity-50">
-              <Play size={18} fill="currentColor" /> Battle
-            </button>
-            <button onClick={resetArrays} disabled={isPlaying} className="w-10 h-10 bg-white/10 text-white rounded-xl flex items-center justify-center hover:bg-white/20 transition-all">
-              <RotateCcw size={18} />
-            </button>
+    <div className="flex flex-col flex-1 gap-8 max-w-7xl mx-auto w-full min-h-screen">
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 px-6">
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center gap-2 text-secondary">
+            <Zap size={18} className="fill-secondary animate-pulse" />
+            <span className="text-[10px] font-black uppercase tracking-[0.3em]">Execution Battleground</span>
           </div>
+          <h1 className="text-4xl md:text-6xl font-display font-bold tracking-tight text-white leading-tight">
+            Algorithm <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-accent">Comparison</span>
+          </h1>
         </div>
       </header>
 
-      <div className="flex-1 flex gap-6 flex-col lg:flex-row">
-        <Visualizer array={array1} algo={algo1} stats={stats1} color="from-blue-500 to-indigo-600" />
-        <Visualizer array={array2} algo={algo2} stats={stats2} color="from-purple-500 to-pink-600" />
+      <div className="flex-1 flex gap-8 flex-col lg:flex-row px-6 mb-48">
+        <Visualizer array={array1} algo={algo1} stats={stats1} color="from-primary to-indigo-600" title="Primary Core" />
+        <div className="hidden lg:flex items-center justify-center">
+          <div className="w-[1px] h-32 bg-gradient-to-b from-transparent via-white/10 to-transparent" />
+          <div className="px-4 font-display font-black text-white/10 text-4xl">VS</div>
+          <div className="w-[1px] h-32 bg-gradient-to-b from-transparent via-white/10 to-transparent" />
+        </div>
+        <Visualizer array={array2} algo={algo2} stats={stats2} color="from-secondary to-pink-600" title="Secondary Core" />
+      </div>
+
+      {/* Battle Control Dock */}
+      <div className="fixed bottom-24 lg:bottom-12 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-6xl">
+        <GlassCard className="!p-6 border-white/10 shadow-[0_25px_80px_rgba(0,0,0,0.6)] backdrop-blur-3xl rounded-[3rem]">
+          <div className="flex flex-col lg:flex-row items-center gap-8">
+            {/* Algo 1 Selection */}
+            <div className="flex-1 w-full flex flex-col gap-2">
+              <span className="text-[9px] font-black text-white/20 uppercase tracking-widest pl-2">Subject Alpha</span>
+              <select 
+                value={algo1} 
+                onChange={e => setAlgo1(e.target.value)} 
+                className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-white outline-none focus:border-primary/50 font-bold text-sm appearance-none cursor-pointer"
+              >
+                {Object.keys(ALGORITHMS).map(a => <option key={a} value={a} className="bg-surface">{a.toUpperCase()} SORT</option>)}
+              </select>
+            </div>
+
+            <div className="font-display font-black text-primary text-xl">X</div>
+
+            {/* Algo 2 Selection */}
+            <div className="flex-1 w-full flex flex-col gap-2">
+              <span className="text-[9px] font-black text-white/20 uppercase tracking-widest pl-2">Subject Omega</span>
+              <select 
+                value={algo2} 
+                onChange={e => setAlgo2(e.target.value)} 
+                className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-white outline-none focus:border-secondary/50 font-bold text-sm appearance-none cursor-pointer"
+              >
+                {Object.keys(ALGORITHMS).map(a => <option key={a} value={a} className="bg-surface">{a.toUpperCase()} SORT</option>)}
+              </select>
+            </div>
+
+            {/* Battle Actions */}
+            <div className="flex items-center gap-4 pl-0 lg:pl-8 lg:border-l border-white/10">
+              <NeonButton 
+                onClick={runComparison} 
+                disabled={isPlaying} 
+                className="!px-10 h-16 rounded-2xl shadow-xl shadow-primary/20 flex items-center gap-3 font-black text-[11px] uppercase tracking-[0.2em]"
+              >
+                <Play size={18} fill="currentColor" /> Initiate Battle
+              </NeonButton>
+              <NeonButton 
+                onClick={resetArrays} 
+                variant="outline" 
+                className="!w-16 !h-16 rounded-2xl border-white/5 hover:text-primary transition-all"
+              >
+                <RotateCcw size={22} />
+              </NeonButton>
+            </div>
+          </div>
+        </GlassCard>
       </div>
     </div>
   );

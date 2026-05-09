@@ -71,7 +71,7 @@ export default function TreesVisualizer() {
   const TreeNodeComponent = ({ node, level = 0, x = 50, dx = 20 }) => {
     if (!node) return null;
     const isTraversing = traversingNode === node.val;
-    const yPos = level * 80 + 80;
+    const yPos = level * 100 + 100;
 
     return (
       <div className="contents">
@@ -81,14 +81,15 @@ export default function TreesVisualizer() {
               initial={{ pathLength: 0, opacity: 0 }}
               animate={{ pathLength: 1, opacity: 1 }}
               x1={`${x}%`} y1={`${yPos}px`} 
-              x2={`${x - dx}%`} y2={`${yPos + 80}px`} 
-              stroke="url(#lineGradient)" strokeWidth="2" 
-              strokeDasharray="4 4"
+              x2={`${x - dx}%`} y2={`${yPos + 100}px`} 
+              stroke="url(#treeGradient)" strokeWidth="3" 
+              strokeDasharray="6 6"
+              className="opacity-20"
             />
             <defs>
-              <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.2" />
-                <stop offset="100%" stopColor="hsl(var(--secondary))" stopOpacity="0.2" />
+              <linearGradient id="treeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="hsl(var(--primary))" />
+                <stop offset="100%" stopColor="hsl(var(--secondary))" />
               </linearGradient>
             </defs>
           </svg>
@@ -99,9 +100,10 @@ export default function TreesVisualizer() {
               initial={{ pathLength: 0, opacity: 0 }}
               animate={{ pathLength: 1, opacity: 1 }}
               x1={`${x}%`} y1={`${yPos}px`} 
-              x2={`${x + dx}%`} y2={`${yPos + 80}px`} 
-              stroke="url(#lineGradient)" strokeWidth="2" 
-              strokeDasharray="4 4"
+              x2={`${x + dx}%`} y2={`${yPos + 100}px`} 
+              stroke="url(#treeGradient)" strokeWidth="3" 
+              strokeDasharray="6 6"
+              className="opacity-20"
             />
           </svg>
         )}
@@ -111,22 +113,18 @@ export default function TreesVisualizer() {
           initial={{ opacity: 0, scale: 0 }}
           animate={{ 
             opacity: 1, 
-            scale: isTraversing ? 1.15 : 1,
-            y: isTraversing ? -4 : 0
+            scale: isTraversing ? 1.2 : 1,
+            y: isTraversing ? -10 : 0
           }}
           className={clsx(
-            "absolute w-14 h-14 -ml-7 -mt-7 rounded-full border border-white/10 flex items-center justify-center font-display font-bold text-white z-10 transition-all duration-500 shadow-2xl backdrop-blur-xl",
-            isTraversing ? "bg-primary shadow-primary/40 border-primary" : "bg-surface/60"
+            "absolute w-16 h-16 -ml-8 -mt-8 rounded-[1.5rem] border flex items-center justify-center font-display font-black text-white z-10 transition-all duration-700 shadow-2xl backdrop-blur-3xl",
+            isTraversing 
+              ? "bg-primary border-primary shadow-[0_0_40px_rgba(99,102,241,0.6)]" 
+              : "bg-surface/40 border-white/10 hover:border-white/30"
           )}
           style={{ left: `${x}%`, top: `${yPos}px` }}
         >
-          {isTraversing && (
-            <motion.div 
-              layoutId="glow"
-              className="absolute inset-0 rounded-full bg-primary/40 blur-md -z-10"
-            />
-          )}
-          {node.val}
+          <span className="text-xl">{node.val}</span>
         </motion.div>
         
         <TreeNodeComponent node={node.left} level={level + 1} x={x - dx} dx={dx / 1.8} />
@@ -136,89 +134,127 @@ export default function TreesVisualizer() {
   };
 
   return (
-    <div className="flex flex-col flex-1 gap-8 pb-32 lg:pb-0">
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2 text-primary">
-            <Activity size={18} />
-            <span className="text-xs font-bold uppercase tracking-widest">Structural Dynamics</span>
+    <div className="flex flex-col flex-1 gap-8 max-w-7xl mx-auto w-full min-h-screen">
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 px-6">
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center gap-2 text-accent">
+            <div className="w-2 h-2 rounded-full bg-accent animate-pulse shadow-[0_0_8px_hsl(var(--accent))]" />
+            <span className="text-[10px] font-black uppercase tracking-[0.3em]">Hierarchical Engine</span>
           </div>
-          <h1 className="text-4xl md:text-5xl font-display font-bold tracking-tight text-white">
-            Binary Search <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">Tree</span>
+          <h1 className="text-4xl md:text-6xl font-display font-bold tracking-tight text-white leading-tight">
+            Binary Search <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent via-primary to-secondary">Tree</span>
           </h1>
         </div>
         
-        <GlassCard className="!p-3 flex items-center gap-4 border-primary/20">
-          <div className="flex flex-col">
-            <span className="text-[10px] text-muted font-bold uppercase tracking-tighter">Insertion</span>
-            <span className="text-sm text-primary font-mono font-bold">O(log n)</span>
-          </div>
-          <div className="w-[1px] h-8 bg-white/10" />
-          <div className="flex flex-col">
-            <span className="text-[10px] text-muted font-bold uppercase tracking-tighter">Search</span>
-            <span className="text-sm text-secondary font-mono font-bold">O(log n)</span>
-          </div>
-        </GlassCard>
+        <div className="flex items-center gap-4">
+          <GlassCard className="!p-4 py-3 flex items-center gap-6 border-white/5 bg-white/[0.02]">
+            <div className="flex flex-col">
+              <span className="text-[9px] text-white/30 font-black uppercase tracking-widest mb-1">Time</span>
+              <span className="text-base text-accent font-mono font-bold">O(log n)</span>
+            </div>
+            <div className="w-[1px] h-10 bg-white/10" />
+            <div className="flex flex-col">
+              <span className="text-[9px] text-white/30 font-black uppercase tracking-widest mb-1">Space</span>
+              <span className="text-base text-primary font-mono font-bold">O(h)</span>
+            </div>
+          </GlassCard>
+        </div>
       </header>
 
-      <div className="flex-1 flex flex-col gap-6">
-        <GlassCard className="flex-1 min-h-[500px] !p-0 relative overflow-hidden flex justify-center">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,hsl(var(--primary)/0.03)_0%,transparent_70%)] pointer-events-none" />
-          <div className="relative w-full h-full overflow-auto scrollbar-hide">
+      <div className="flex-1 flex flex-col gap-6 px-6 mb-48">
+        <div className="flex-1 min-h-[550px] relative glass-panel border-white/10 rounded-[3rem] overflow-hidden bg-black/40">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,hsl(var(--accent)/0.05)_0%,transparent_70%)] pointer-events-none" />
+          <div className="relative w-full h-full overflow-auto scrollbar-hide perspective-1000">
             {root ? (
-              <TreeNodeComponent node={root} />
+              <div className="min-w-[800px] h-full relative">
+                <TreeNodeComponent node={root} />
+              </div>
             ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center text-muted gap-6">
-                <div className="w-24 h-24 rounded-3xl border border-dashed border-white/10 flex items-center justify-center bg-white/5">
-                  <Plus size={40} className="opacity-20" />
-                </div>
+              <div className="w-full h-full flex flex-col items-center justify-center text-muted gap-8">
+                <motion.div 
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+                  className="w-32 h-32 rounded-[2.5rem] border-2 border-dashed border-white/10 flex items-center justify-center bg-white/5"
+                >
+                  <Plus size={48} className="opacity-10" />
+                </motion.div>
                 <div className="text-center">
-                  <h3 className="text-xl font-display font-bold text-white mb-1">Tree is Empty</h3>
-                  <p className="text-sm max-w-[240px]">Insert a numerical value below to initialize the structure.</p>
+                  <h3 className="text-2xl font-display font-bold text-white mb-2 tracking-tight">Initialize Neural Structure</h3>
+                  <p className="text-white/40 text-sm max-w-[280px] font-medium leading-relaxed">Execute node insertion to begin hierarchical mapping of numerical datasets.</p>
                 </div>
               </div>
             )}
           </div>
-        </GlassCard>
 
-        {/* Floating Controls */}
-        <div className="fixed bottom-24 lg:bottom-12 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-4xl lg:relative lg:bottom-0 lg:left-0 lg:translate-x-0 lg:w-full">
-          <GlassCard className="!p-4 lg:!p-6 border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
-            <div className="flex flex-col lg:flex-row items-center gap-6">
-              {/* Input Area */}
-              <div className="flex-1 w-full flex items-center gap-3">
-                <div className="flex-1 relative">
-                  <input 
-                    type="number" 
-                    value={inputValue}
-                    onChange={(e) => setInputValue(e.target.value)}
-                    placeholder="Enter value..."
-                    className="w-full bg-surface/40 border border-white/10 rounded-xl px-4 py-3.5 text-white outline-none focus:border-primary/50 font-display transition-all"
-                    onKeyDown={(e) => e.key === 'Enter' && handleInsert()}
-                  />
-                  <div className="absolute right-4 top-1/2 -translate-y-1/2 text-muted">
-                    <Info size={16} />
-                  </div>
-                </div>
-                <NeonButton onClick={handleInsert} className="!py-3.5 !px-6">
-                  <Plus size={20} />
-                </NeonButton>
+          {/* Educational Info Overlay */}
+          <AnimatePresence>
+            {!root && (
+              <motion.div 
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                className="absolute top-8 right-8 w-64 hidden lg:block"
+              >
+                <GlassCard className="bg-accent/10 border-accent/20 p-5">
+                  <h4 className="text-xs font-black text-accent uppercase tracking-widest mb-2 flex items-center gap-2">
+                    <Info size={14} /> Core Concept
+                  </h4>
+                  <p className="text-white/60 text-xs leading-relaxed font-medium">
+                    A Binary Search Tree is a node-based data structure where the left subtree contains values less than the parent, and the right subtree contains values greater.
+                  </p>
+                </GlassCard>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+
+      {/* Premium Floating Control Dock */}
+      <div className="fixed bottom-24 lg:bottom-12 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-5xl">
+        <GlassCard className="!p-6 border-white/10 shadow-[0_25px_80px_rgba(0,0,0,0.6)] backdrop-blur-3xl rounded-[3rem]">
+          <div className="flex flex-col lg:flex-row items-center gap-8">
+            {/* Insertion Logic */}
+            <div className="flex-1 w-full flex items-center gap-4">
+              <div className="flex-1 relative">
+                <input 
+                  type="number" 
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  placeholder="Enter Node Value..."
+                  className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4.5 text-white outline-none focus:border-accent/50 font-bold text-sm transition-all placeholder:text-white/20"
+                  onKeyDown={(e) => e.key === 'Enter' && handleInsert()}
+                />
               </div>
-
-              {/* Traversal Buttons */}
-              <div className="flex items-center gap-2 bg-surface/40 p-1.5 rounded-2xl border border-white/5 w-full lg:w-auto">
-                <button onClick={() => handleTraverse('in')} disabled={isPlaying || !root} className="flex-1 lg:px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-muted hover:text-white disabled:opacity-20 transition-all">In-Order</button>
-                <button onClick={() => handleTraverse('pre')} disabled={isPlaying || !root} className="flex-1 lg:px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-muted hover:text-white disabled:opacity-20 transition-all">Pre-Order</button>
-                <button onClick={() => handleTraverse('post')} disabled={isPlaying || !root} className="flex-1 lg:px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-muted hover:text-white disabled:opacity-20 transition-all">Post-Order</button>
-              </div>
-
-              {/* Reset */}
-              <NeonButton onClick={handleReset} variant="outline" className="w-full lg:w-auto !p-4">
-                <RotateCcw size={20} className="text-error" />
+              <NeonButton onClick={handleInsert} className="!w-16 !h-16 rounded-2xl bg-accent shadow-xl shadow-accent/20">
+                <Plus size={24} />
               </NeonButton>
             </div>
-          </GlassCard>
-        </div>
+
+            {/* Traversal Modes */}
+            <div className="flex items-center gap-2 bg-white/5 p-2 rounded-2xl border border-white/10 w-full lg:w-auto">
+              {[
+                { id: 'in', label: 'In-Order' },
+                { id: 'pre', label: 'Pre-Order' },
+                { id: 'post', label: 'Post-Order' }
+              ].map(t => (
+                <button 
+                  key={t.id}
+                  onClick={() => handleTraverse(t.id)}
+                  disabled={isPlaying || !root}
+                  className="flex-1 lg:px-6 py-3 text-[10px] font-black uppercase tracking-[0.2em] text-white/40 hover:text-white hover:bg-white/10 disabled:opacity-20 transition-all rounded-xl"
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Reset Action */}
+            <div className="flex items-center gap-4 pl-0 lg:pl-8 lg:border-l border-white/10">
+              <NeonButton onClick={handleReset} variant="outline" className="!w-16 !h-16 rounded-2xl border-white/5 hover:border-error/20 hover:text-error transition-all">
+                <RotateCcw size={22} />
+              </NeonButton>
+            </div>
+          </div>
+        </GlassCard>
       </div>
     </div>
   );

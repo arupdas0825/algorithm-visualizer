@@ -50,6 +50,7 @@
     scroll-behavior: smooth;
     position: relative;
     touch-action: auto;
+    @apply antialiased selection:bg-primary/30;
   }
 
   #root {
@@ -63,141 +64,85 @@
   body {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
-    @apply font-sans antialiased selection:bg-primary/30;
     transition: background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
     background-image: 
-      radial-gradient(circle at 0% 0%, hsl(var(--primary) / 0.05) 0%, transparent 50%),
+      radial-gradient(circle at 50% 0%, hsl(var(--primary) / 0.08) 0%, transparent 60%),
       radial-gradient(circle at 100% 100%, hsl(var(--secondary) / 0.05) 0%, transparent 50%);
     overflow-y: auto;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-display tracking-tight;
+    @apply font-display tracking-tighter leading-tight;
   }
 }
 
 @layer components {
   .vision-glass {
-    @apply bg-surface/40 backdrop-blur-[30px] border border-white/20 shadow-[0_8px_32px_0_rgba(0,0,0,0.8)] relative overflow-hidden;
+    @apply bg-surface/30 backdrop-blur-[40px] border border-white/10 shadow-[0_8px_48px_0_rgba(0,0,0,0.5)] relative overflow-hidden;
     background-image: linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.05) 0%,
+      rgba(255, 255, 255, 0.03) 0%,
       rgba(255, 255, 255, 0) 100%
     );
   }
 
-  .vision-glass::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: url("https://grainy-gradients.vercel.app/noise.svg");
-    opacity: 0.05;
-    pointer-events: none;
-    mix-blend-mode: overlay;
-  }
-
-  .shimmer-border {
-    @apply relative overflow-hidden;
-  }
-
-  .shimmer-border::after {
-    content: "";
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: conic-gradient(
-      from 0deg,
-      transparent 0 340deg,
-      white 360deg
-    );
-    animation: rotate 4s linear infinite;
-    opacity: 0.1;
-  }
-
   .glass-card-premium {
-    @apply bg-surface/60 backdrop-blur-3xl border border-white/10 rounded-[2.5rem] shadow-2xl relative overflow-hidden;
-  }
-
-  .glass-card-premium::after {
-    content: "";
-    @apply absolute inset-0 bg-gradient-to-br from-white/5 to-transparent pointer-events-none;
+    @apply bg-surface/50 backdrop-blur-3xl border border-white/10 rounded-[3rem] shadow-2xl relative overflow-hidden;
   }
 
   .glass-panel {
-    @apply bg-surface/90 backdrop-blur-2xl border border-white/10 shadow-2xl;
+    @apply bg-surface/80 backdrop-blur-2xl border border-white/10 shadow-2xl;
   }
 
   .glass-card {
-    @apply bg-surface/95 backdrop-blur-[30px] border border-white/10 rounded-[3rem] shadow-[0_25px_50px_-12px_rgba(0,0,0,0.5)];
+    @apply bg-surface/60 backdrop-blur-[35px] border border-white/10 rounded-[2.5rem] shadow-[0_32px_64px_-12px_rgba(0,0,0,0.6)];
   }
   
   .glass-button {
-    @apply relative overflow-hidden border transition-all duration-300 backdrop-blur-md shadow-lg flex items-center justify-center gap-2 font-medium;
-    background-color: hsl(var(--foreground) / 0.05);
-    border-color: hsl(var(--foreground) / 0.1);
+    @apply relative overflow-hidden border transition-all duration-300 backdrop-blur-md shadow-lg flex items-center justify-center gap-3 font-bold uppercase tracking-widest text-[10px];
+    background-color: hsl(var(--foreground) / 0.03);
+    border-color: hsl(var(--foreground) / 0.08);
   }
 
   .neon-text {
-    @apply text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-accent;
+    @apply text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-accent font-black;
   }
 
-  .glow-theme {
-    box-shadow: 0 0 20px hsl(var(--glow)), 0 0 40px hsl(var(--glow));
+  .glow-primary {
+    @apply shadow-[0_0_20px_rgba(99,102,241,0.2)];
   }
 
-  .glass-theme {
-    @apply backdrop-blur-xl shadow-xl;
-    background-color: hsl(var(--surface) / 0.6);
-    border: 1px solid hsl(var(--foreground) / 0.1);
+  .control-dock {
+    @apply fixed bottom-8 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-6xl glass-card-premium !p-6 border-white/20 shadow-[0_40px_100px_rgba(0,0,0,0.8)] backdrop-blur-[60px];
   }
 }
 
-@keyframes rotate {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-.animate-shimmer {
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
-  background-size: 200% 100%;
-  animation: shimmer 2s infinite;
-}
-
-@keyframes spin-slow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-.animate-spin-slow {
-  animation: spin-slow 8s linear infinite;
-}
-
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-/* Custom Scrollbar for a premium feel */
+/* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background-color: hsl(var(--background));
+  background-color: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  @apply bg-surface/80 rounded-full border border-white/10;
+  @apply bg-white/10 rounded-full hover:bg-primary/40 transition-colors;
 }
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-primary/50;
+
+.perspective-1000 {
+  perspective: 1000px;
 }
+
+.animate-pulse-slow {
+  animation: pulse-slow 6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse-slow {
+  0%, 100% { opacity: 0.1; transform: scale(1); }
+  50% { opacity: 0.2; transform: scale(1.1); }
+}
+
+/* Content Spacing */
+.content-container {
+  @apply max-w-7xl mx-auto w-full px-6 py-12;
+}
